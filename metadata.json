@@ -1,0 +1,10 @@
+{
+  "name": "ARANET CMMS Enterprise",
+  "description": "سامانه جامع و هوشمند مدیریت نگهداری و تعمیرات ماشین‌آلات صنعتی (CMMS)، صدور دستور کار، انبار قطعات، پایش آفلاین و همگام‌سازی، همراه با نسخه‌های دانلودی ویندوز EXE و اندروید APK",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+build/
+dist/
+release/
+coverage/
+.DS_Store
+*.log
+*.pfx
+*.p12
+.env*
+!.env.example

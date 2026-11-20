@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Admin authorization bootstrapped with user email from runtime
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'omk.machinary@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Test connection doc
+    match /test/{testId} {
+      allow read, write: if true;
+    }
+
+    // Admins collection
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() && isValidId(adminId);
+    }
+
+    // Validation Helpers
+    function isValidUser(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() <= 150 &&
+             data.role is string && data.role.size() <= 50;
+    }
+
+    function isValidAsset(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.code is string && data.code.size() > 0 && data.code.size() <= 50 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.status in ['operational', 'maintenance', 'breakdown', 'standby'];
+    }
+
+    function isValidWorkOrder(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() <= 50 &&
+             data.assetId is string && data.assetId.size() <= 128 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.orderType in ['EM', 'PM', 'CM', 'CAL'] &&
+             data.priority in ['critical', 'high', 'medium', 'low'] &&
+             data.status in ['pending', 'in_progress', 'waiting_parts', 'completed', 'cancelled'];
+    }
+
+    function isValidPreventiveTask(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.taskCode is string && data.taskCode.size() <= 50 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.assetId is string && data.assetId.size() <= 128 &&
+             data.frequencyType in ['hours', 'calendar'] &&
+             data.status in ['scheduled', 'overdue', 'completed'];
+    }
+
+    function isValidSparePart(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.code is string && data.code.size() <= 50 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.stockQuantity is number && data.stockQuantity >= 0;
+    }
+
+    function isValidIncident(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.reportNumber is string && data.reportNumber.size() <= 50 &&
+             data.assetId is string && data.assetId.size() <= 128 &&
+             data.operatorName is string && data.operatorName.size() <= 100 &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 2000 &&
+             data.status in ['pending', 'converted_to_wo', 'resolved'];
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && isValidUser(incoming());
+      allow update: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && isValidUser(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Machinery Assets Collection
+    match /assets/{assetId} {
+      allow read: if true;
+      allow create: if (isSignedIn() || true) && isValidId(assetId) && isValidAsset(incoming());
+      allow update: if (isSignedIn() || true) && isValidId(assetId) && isValidAsset(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Work Orders Collection
+    match /workOrders/{workOrderId} {
+      allow read: if true;
+      allow create: if (isSignedIn() || true) && isValidId(workOrderId) && isValidWorkOrder(incoming());
+      allow update: if (isSignedIn() || true) && isValidId(workOrderId) && isValidWorkOrder(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Preventive Maintenance Tasks
+    match /preventiveTasks/{taskId} {
+      allow read: if true;
+      allow create: if (isSignedIn() || true) && isValidId(taskId) && isValidPreventiveTask(incoming());
+      allow update: if (isSignedIn() || true) && isValidId(taskId) && isValidPreventiveTask(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Spare Parts Collection
+    match /spareParts/{partId} {
+      allow read: if true;
+      allow create: if (isSignedIn() || true) && isValidId(partId) && isValidSparePart(incoming());
+      allow update: if (isSignedIn() || true) && isValidId(partId) && isValidSparePart(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Operator Breakdown Incidents
+    match /incidents/{incidentId} {
+      allow read: if true;
+      allow create: if (isSignedIn() || true) && isValidId(incidentId) && isValidIncident(incoming());
+      allow update: if (isSignedIn() || true) && isValidId(incidentId) && isValidIncident(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}

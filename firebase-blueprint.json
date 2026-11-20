@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile representing engineers, technicians and operators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "maxLength": 50 },
+        "company": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "provider": { "type": "string", "enum": ["email", "google", "facebook"] },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "fullName", "email", "role"]
+    },
+    "MachineryAsset": {
+      "title": "MachineryAsset",
+      "description": "Industrial machinery and production fleet equipment",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "maxLength": 100 },
+        "workshopLocation": { "type": "string", "maxLength": 150 },
+        "manufacturer": { "type": "string", "maxLength": 100 },
+        "model": { "type": "string", "maxLength": 100 },
+        "serialNumber": { "type": "string", "maxLength": 100 },
+        "yearOfBuild": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["operational", "maintenance", "breakdown", "standby"] },
+        "criticalLevel": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+        "runningHours": { "type": "number" },
+        "lastServiceHours": { "type": "number" },
+        "nextServiceHours": { "type": "number" },
+        "lastServiceDate": { "type": "string", "maxLength": 50 },
+        "operatorInCharge": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["id", "code", "name", "category", "workshopLocation", "status"]
+    },
+    "WorkOrder": {
+      "title": "WorkOrder",
+      "description": "Maintenance work order issued for repairs or inspections",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 50 },
+        "assetId": { "type": "string", "maxLength": 128 },
+        "assetCode": { "type": "string", "maxLength": 50 },
+        "assetName": { "type": "string", "maxLength": 150 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "orderType": { "type": "string", "enum": ["EM", "PM", "CM", "CAL"] },
+        "priority": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "waiting_parts", "completed", "cancelled"] },
+        "assignedToName": { "type": "string", "maxLength": 100 },
+        "assignedToRole": { "type": "string", "maxLength": 100 },
+        "reportedBy": { "type": "string", "maxLength": 100 },
+        "downtimeMinutes": { "type": "number" },
+        "estimatedHours": { "type": "number" },
+        "actualHours": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 50 },
+        "completedAt": { "type": "string", "maxLength": 50 },
+        "technicianNotes": { "type": "string", "maxLength": 2000 }
+      },
+      "required": ["id", "orderNumber", "assetId", "title", "orderType", "priority", "status"]
+    },
+    "PreventiveTask": {
+      "title": "PreventiveTask",
+      "description": "Scheduled preventive maintenance task with checklist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "taskCode": { "type": "string", "maxLength": 50 },
+        "title": { "type": "string", "maxLength": 200 },
+        "assetId": { "type": "string", "maxLength": 128 },
+        "assetCode": { "type": "string", "maxLength": 50 },
+        "assetName": { "type": "string", "maxLength": 150 },
+        "frequencyType": { "type": "string", "enum": ["hours", "calendar"] },
+        "intervalHours": { "type": "number" },
+        "intervalDays": { "type": "number" },
+        "lastDoneHours": { "type": "number" },
+        "lastDoneDate": { "type": "string", "maxLength": 50 },
+        "nextDueHours": { "type": "number" },
+        "nextDueDate": { "type": "string", "maxLength": 50 },
+        "status": { "type": "string", "enum": ["scheduled", "overdue", "completed"] },
+        "technician": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["id", "taskCode", "title", "assetId", "frequencyType", "status"]
+    },
+    "SparePart": {
+      "title": "SparePart",
+      "description": "Spare part and consumable item inventory in factory warehouse",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "code": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 150 },
+        "category": { "type": "string", "maxLength": 100 },
+        "locationRack": { "type": "string", "maxLength": 100 },
+        "stockQuantity": { "type": "number" },
+        "minReorderPoint": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 30 },
+        "supplier": { "type": "string", "maxLength": 100 },
+        "lastRestockedDate": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "code", "name", "category", "stockQuantity", "unitPrice"]
+    },
+    "IncidentReport": {
+      "title": "IncidentReport",
+      "description": "Quick breakdown or line stoppage report submitted by workshop operators",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "reportNumber": { "type": "string", "maxLength": 50 },
+        "assetId": { "type": "string", "maxLength": 128 },
+        "assetCode": { "type": "string", "maxLength": 50 },
+        "assetName": { "type": "string", "maxLength": 150 },
+        "workshop": { "type": "string", "maxLength": 150 },
+        "operatorName": { "type": "string", "maxLength": 100 },
+        "priority": { "type": "string", "enum": ["critical", "high", "normal"] },
+        "description": { "type": "string", "maxLength": 2000 },
+        "isLineStopped": { "type": "boolean" },
+        "reportedAt": { "type": "string", "maxLength": 50 },
+        "status": { "type": "string", "enum": ["pending", "converted_to_wo", "resolved"] },
+        "linkedWorkOrderId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "reportNumber", "assetId", "operatorName", "description", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and technical staff records"
+    },
+    "/assets/{assetId}": {
+      "schema": "MachineryAsset",
+      "description": "Machinery equipment registry"
+    },
+    "/workOrders/{workOrderId}": {
+      "schema": "WorkOrder",
+      "description": "Maintenance and repair work orders"
+    },
+    "/preventiveTasks/{taskId}": {
+      "schema": "PreventiveTask",
+      "description": "Preventive maintenance schedules and checklists"
+    },
+    "/spareParts/{partId}": {
+      "schema": "SparePart",
+      "description": "Warehouse spare parts inventory items"
+    },
+    "/incidents/{incidentId}": {
+      "schema": "IncidentReport",
+      "description": "Incident breakdown logs reported by operators"
+    }
+  }
+}
