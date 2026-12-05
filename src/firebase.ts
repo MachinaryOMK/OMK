@@ -1,7 +1,9 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
+import { getStorage } from 'firebase/storage';
 import {
   initializeFirestore,
+  getFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
   doc,
@@ -23,17 +25,18 @@ function createFirestoreInstance() {
       },
       firebaseConfig.firestoreDatabaseId
     );
-  } catch {
-    return initializeFirestore(
-      app,
-      { experimentalForceLongPolling: true },
-      firebaseConfig.firestoreDatabaseId
+  } catch (error) {
+    console.warn(
+      '[Firebase] Persistent offline storage is unavailable; using Firestore memory cache.',
+      error
     );
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
   }
 }
 
 export const db = createFirestoreInstance();
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 
 // Critical connection validation on boot (skipped safely when offline)
 export async function testFirestoreConnection() {

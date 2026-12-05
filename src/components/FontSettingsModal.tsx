@@ -1,16 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { Type, Check, X, Hash } from 'lucide-react';
+import { isPersianFontOption, PERSIAN_FONT_OPTIONS, PersianFontOption } from '../types/print';
 
 interface FontSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  selectedTheme: AppTheme;
+  onThemeChange: (theme: AppTheme) => void;
 }
 
-export type PersianFontOption = 'vazir' | 'yekan' | 'shabnam' | 'iransans';
+export type AppTheme = 'dark' | 'light' | 'ocean' | 'forest' | 'sand' | 'contrast';
 
-export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, onClose }) => {
+const isFontOption = (font: string | null): font is PersianFontOption =>
+  isPersianFontOption(font);
+
+export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({
+  isOpen,
+  onClose,
+  selectedTheme,
+  onThemeChange,
+}) => {
   const [selectedFont, setSelectedFont] = useState<PersianFontOption>(() => {
-    return (localStorage.getItem('omk_persian_font') as PersianFontOption) || 'vazir';
+    const saved = localStorage.getItem('omk_persian_font');
+    return isFontOption(saved) ? saved : 'vazir';
   });
 
   const [persianDigits, setPersianDigits] = useState<boolean>(() => {
@@ -18,7 +30,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, on
   });
 
   useEffect(() => {
-    document.body.classList.remove('font-vazir', 'font-yekan', 'font-shabnam', 'font-iransans');
+    PERSIAN_FONT_OPTIONS.forEach((font) => document.body.classList.remove(`font-${font}`));
     document.body.classList.add(`font-${selectedFont}`);
     localStorage.setItem('omk_persian_font', selectedFont);
 
@@ -33,40 +45,48 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, on
     {
       id: 'vazir' as PersianFontOption,
       name: 'وزیرمتن (Vazirmatn)',
-      author: 'استاندارد مدرن وب فارسی',
-      description: 'خوانایی متوازن برای داشبوردهای صنعتی و جداول فنی',
+      author: 'فونت فارسی متن‌باز',
+      description: 'خوانایی متوازن برای داشبوردها و جداول فنی',
       preview: 'سامانه مدیریت ماشین‌آلات OMK.CMMS - کارکرد ۲۵۰ ساعت',
       fontClass: 'font-vazir'
     },
     {
-      id: 'yekan' as PersianFontOption,
-      name: 'ایران‌یکان استایل (Yekan)',
-      author: 'طراحی هندسی مدرن',
-      description: 'سبک فشرده و متداول در اپلیکیشن‌های سازمانی فارسی',
+      id: 'noto' as PersianFontOption,
+      name: 'نوتو عربیک (Noto Sans Arabic)',
+      author: 'فونت فارسی و عربی متن‌باز',
+      description: 'گزینه‌ای ساده و خوانا برای متن و فرم‌های کاری',
       preview: 'سامانه مدیریت ماشین‌آلات OMK.CMMS - کارکرد ۲۵۰ ساعت',
-      fontClass: 'font-yekan'
+      fontClass: 'font-noto'
     },
-    {
-      id: 'shabnam' as PersianFontOption,
-      name: 'شبنم (Shabnam)',
-      author: 'خوانایی بالا در متون فشرده',
-      description: 'مناسب چک‌لیست‌های تعمیراتی و فرم‌های چاپی',
+    ...([
+      ['b-nazanin', 'B Nazanin', 'رسمی و مناسب متن‌های طولانی'],
+      ['b-zar', 'B Zar', 'خوانا برای متن و فرم‌های اداری'],
+      ['b-titr', 'B Titr', 'نمایشی و مناسب تیترها'],
+      ['b-mitra', 'B Mitra', 'سبک رسمی برای گزارش و متن'],
+      ['b-yekan', 'B Yekan', 'ظاهر امروزی برای رابط کاربری'],
+      ['tahoma', 'Tahoma', 'فونت سیستمی سازگار با فارسی'],
+    ] as const).map(([id, name, description]) => ({
+      id: id as PersianFontOption,
+      name,
+      author: id === 'tahoma' ? 'فونت سیستمی دستگاه' : 'فونت همراه برنامه',
+      description: id === 'tahoma' ? description : `${description} · بدون نیاز به نصب جداگانه`,
       preview: 'سامانه مدیریت ماشین‌آلات OMK.CMMS - کارکرد ۲۵۰ ساعت',
-      fontClass: 'font-shabnam'
-    },
-    {
-      id: 'iransans' as PersianFontOption,
-      name: 'ایران‌سنس استایل (IRANSans)',
-      author: 'فونت رسمی سازمانی',
-      description: 'مناسب گزارشات فنی و مکاتبات اداری کارگاه',
-      preview: 'سامانه مدیریت ماشین‌آلات OMK.CMMS - کارکرد ۲۵۰ ساعت',
-      fontClass: 'font-iransans'
-    }
+      fontClass: `font-${id}`,
+    }))
+  ];
+
+  const themes: Array<{ id: AppTheme; name: string; colors: [string, string, string] }> = [
+    { id: 'dark', name: 'ذغالی', colors: ['#090d16', '#151e2e', '#f59e0b'] },
+    { id: 'light', name: 'روشن', colors: ['#f1f5f9', '#ffffff', '#d97706'] },
+    { id: 'ocean', name: 'اقیانوسی', colors: ['#071521', '#103148', '#38bdf8'] },
+    { id: 'forest', name: 'جنگلی', colors: ['#0b1714', '#172b24', '#34d399'] },
+    { id: 'sand', name: 'کویر', colors: ['#1b1511', '#30231a', '#fbbf24'] },
+    { id: 'contrast', name: 'کنتراست بالا', colors: ['#000000', '#171717', '#facc15'] },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg rounded-2xl bg-[#121824] border border-white/10 shadow-2xl p-6 space-y-5">
+      <div className="relative w-full max-w-lg rounded-2xl bg-[#121824] border border-white/10 shadow-2xl p-4 sm:p-6 space-y-5 max-h-[90dvh] overflow-y-auto">
         <div className="flex justify-between items-center pb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25">
@@ -84,6 +104,34 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, on
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        <section className="space-y-2.5">
+          <div>
+            <h3 className="text-xs font-bold text-slate-200">پوستهٔ برنامه</h3>
+            <p className="text-[11px] text-slate-400 mt-1">رنگ‌بندی هماهنگ برای محیط کار و نمایشگرهای مختلف</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {themes.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => onThemeChange(theme.id)}
+                className={`rounded-xl border p-2 text-right text-xs transition ${
+                  selectedTheme === theme.id
+                    ? 'border-amber-400 bg-amber-500/10 text-amber-200'
+                    : 'border-white/10 bg-slate-950/50 text-slate-300'
+                }`}
+              >
+                <span className="mb-2 flex gap-1">
+                  {theme.colors.map((color) => (
+                    <span key={color} className="h-4 flex-1 rounded" style={{ backgroundColor: color }} />
+                  ))}
+                </span>
+                {theme.name}
+              </button>
+            ))}
+          </div>
+        </section>
 
         {/* Persian Digits Switcher */}
         <div className="p-3.5 rounded-xl bg-[#0b0f17] border border-white/[0.08] flex items-center justify-between">
@@ -105,16 +153,21 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, on
           </label>
         </div>
 
+        <p className="rounded-lg border border-sky-500/20 bg-sky-500/5 p-2.5 text-[11px] leading-5 text-sky-100/80">
+          فونت‌های Vazirmatn و Noto به‌همراه B Nazanin، B Zar، B Titr، B Mitra و B Yekan داخل برنامه هستند و بدون نصب جداگانه، حتی در حالت آفلاین، قابل استفاده‌اند.
+        </p>
+
         {/* Font Cards */}
         <div className="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
           {fontList.map((font) => {
             const isSelected = selectedFont === font.id;
 
             return (
-              <div
+              <button
                 key={font.id}
+                type="button"
                 onClick={() => setSelectedFont(font.id)}
-                className={`p-3.5 rounded-2xl border transition cursor-pointer text-right space-y-1.5 ${
+                className={`w-full p-3.5 rounded-2xl border transition cursor-pointer text-right space-y-1.5 ${
                   isSelected
                     ? 'bg-amber-500/10 border-amber-500/50'
                     : 'bg-[#0b0f17] border-white/[0.07] hover:border-white/15'
@@ -144,7 +197,7 @@ export const FontSettingsModal: React.FC<FontSettingsModalProps> = ({ isOpen, on
                 >
                   {font.preview}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

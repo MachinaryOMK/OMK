@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Search,
@@ -149,6 +150,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
   const [newModel, setNewModel] = useState('PC220-7');
   const [newSerial, setNewSerial] = useState('');
   const [newChassis, setNewChassis] = useState('');
+  const [newPlate, setNewPlate] = useState('');
   const [newEngineNo, setNewEngineNo] = useState('');
   const [newYear, setNewYear] = useState('2020');
   const [newCritical, setNewCritical] = useState<CriticalLevel>('high');
@@ -158,6 +160,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
   const [newDriverPhone, setNewDriverPhone] = useState('09121234567');
   const [newDriverLicense, setNewDriverLicense] = useState('ویژه-بیل-۴۸۸۹');
   const [newNotes, setNewNotes] = useState('');
+  const [assetFormError, setAssetFormError] = useState('');
 
   // Service Specs Form state (Oils, Filters, Belts)
   const [specsEngineOilType, setSpecsEngineOilType] = useState('15W-40 CI-4 دیزلی');
@@ -285,6 +288,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
     setNewModel('PC220-7');
     setNewSerial('');
     setNewChassis('');
+    setNewPlate('');
     setNewEngineNo('');
     setNewYear('2020');
     setNewCritical('high');
@@ -294,6 +298,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
     setNewDriverPhone('09121234567');
     setNewDriverLicense('ویژه-بیل-۴۸۸۹');
     setNewNotes('');
+    setAssetFormError('');
     setSpecsCustomList([]);
     setSpecsHydSuctionFilter('');
     setSpecsCabinAirFilter('');
@@ -319,6 +324,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
     setNewModel(asset.model || '');
     setNewSerial(asset.serialNumber || '');
     setNewChassis(asset.chassisNumber || '');
+    setNewPlate(asset.plateNumber || '');
     setNewEngineNo(asset.engineNumber || '');
     setNewYear(asset.yearOfBuild || '2020');
     setNewCritical(asset.criticalLevel || 'high');
@@ -328,6 +334,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
     setNewDriverPhone(asset.driverPhone || '');
     setNewDriverLicense(asset.driverLicenseNumber || '');
     setNewNotes(asset.notes || '');
+    setAssetFormError('');
 
     const s = asset.serviceSpecs;
     if (s) {
@@ -374,6 +381,11 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
   const handleSaveAsset = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCode || !newName) return;
+    const trimmedCode = newCode.trim();
+    if (assets.some((asset) => asset.code.toLowerCase() === trimmedCode.toLowerCase() && asset.id !== editingAsset?.id)) {
+      setAssetFormError('این کد قبلاً برای دستگاه دیگری ثبت شده است.');
+      return;
+    }
 
     const serviceSpecs: TechnicalServiceSpecs = {
       engineModel: specsEngineModel || undefined,
@@ -424,7 +436,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
 
     if (editingAsset) {
       updateAsset(editingAsset.id, {
-        code: newCode,
+        code: trimmedCode,
         name: newName,
         category: newCategory,
         machineType: newMachineType,
@@ -434,6 +446,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
         model: newModel || '-',
         serialNumber: newSerial || editingAsset.serialNumber,
         chassisNumber: newChassis || editingAsset.chassisNumber,
+        plateNumber: newPlate.trim() || undefined,
         engineNumber: newEngineNo || editingAsset.engineNumber,
         yearOfBuild: newYear,
         criticalLevel: newCritical,
@@ -447,7 +460,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
       });
     } else {
       addAsset({
-        code: newCode,
+        code: trimmedCode,
         name: newName,
         category: newCategory,
         machineType: newMachineType,
@@ -457,6 +470,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
         model: newModel || '-',
         serialNumber: newSerial || `SN-${Date.now()}`,
         chassisNumber: newChassis || `CHAS-${Date.now()}`,
+        plateNumber: newPlate.trim() || undefined,
         engineNumber: newEngineNo || `ENG-${Date.now()}`,
         yearOfBuild: newYear,
         status: 'operational',
@@ -495,6 +509,10 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
             <div>
               <span className="text-slate-500 block text-[10px]">نام و کد دستگاه:</span>
               <strong>{asset.name} ({asset.code})</strong>
+            </div>
+            <div>
+              <span className="text-slate-500 block text-[10px]">شماره پلاک:</span>
+              <strong className="font-mono">{asset.plateNumber || '-'}</strong>
             </div>
             <div>
               <span className="text-slate-500 block text-[10px]">راننده و شماره تماس:</span>
@@ -633,6 +651,8 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
             <div className="flex justify-between"><span>نام دستگاه:</span><strong>{asset.name}</strong></div>
             <div className="flex justify-between"><span>مدل / سازنده:</span><strong>{asset.manufacturer} {asset.model}</strong></div>
             <div className="flex justify-between"><span>راننده مسئول:</span><strong>{asset.driverName || asset.operatorInCharge}</strong></div>
+            <div className="flex justify-between"><span>شماره پلاک:</span><strong className="font-mono">{asset.plateNumber || '-'}</strong></div>
+            <div className="flex justify-between"><span>شماره پلاک:</span><strong className="font-mono">{asset.plateNumber || '-'}</strong></div>
             <div className="flex justify-between"><span>شماره شاسی:</span><strong className="font-mono">{asset.chassisNumber || asset.serialNumber}</strong></div>
             <div className="flex justify-between"><span>محل استقرار:</span><strong>{asset.workshopLocation}</strong></div>
           </div>
@@ -686,6 +706,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
     const matchesSearch =
       asset.name.toLowerCase().includes(s) ||
       asset.code.toLowerCase().includes(s) ||
+      (asset.plateNumber && asset.plateNumber.toLowerCase().includes(s)) ||
       asset.workshopLocation.toLowerCase().includes(s) ||
       (asset.projectName && asset.projectName.toLowerCase().includes(s)) ||
       (asset.driverName && asset.driverName.toLowerCase().includes(s)) ||
@@ -1058,6 +1079,9 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-slate-100">{asset.name}</div>
+                        <div className="text-[11px] text-slate-400 font-mono">
+                          پلاک: {asset.plateNumber || 'ثبت نشده'}
+                        </div>
                         <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
                           <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
                           <span>
@@ -1205,6 +1229,9 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
                         <h3 className="text-sm font-bold text-white mt-0.5 line-clamp-1">
                           {asset.name}
                         </h3>
+                        <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                          پلاک: {asset.plateNumber || 'ثبت نشده'}
+                        </div>
                       </div>
                     </div>
                     {getStatusBadge(asset.status)}
@@ -1920,6 +1947,7 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
 
       {/* Comprehensive Add Machine & Driver Modal with Online Auto-Fill */}
       {isAddModalOpen && (
+        createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="relative w-full max-w-3xl rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-5 max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
@@ -1999,6 +2027,12 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
                 </div>
               )}
             </div>
+
+            {assetFormError && (
+              <p role="alert" className="text-xs text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2">
+                {assetFormError}
+              </p>
+            )}
 
             {/* Modal Tabs Navigation */}
             <div className="flex border-b border-slate-800 mb-4 text-xs font-medium">
@@ -2144,10 +2178,21 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Chassis, Hours & Workshop/Project */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* Fleet identifiers, meter & workshop */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">شماره پلاک / شاسی</label>
+                      <label className="block text-xs text-slate-300 mb-1">شماره پلاک ثبتی</label>
+                      <input
+                        type="text"
+                        placeholder="مثال: ۳۶ع۲۷۵-۶۵"
+                        value={newPlate}
+                        onChange={(e) => setNewPlate(e.target.value)}
+                        className="w-full px-3 py-2 form-input-persian font-mono"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs text-slate-300 mb-1">شماره شاسی</label>
                       <input
                         type="text"
                         placeholder="KM-CHAS-987211"
@@ -2686,7 +2731,9 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
+        )
       )}
 
       {/* Machine Workshop & Project Transfer Modal */}
@@ -2906,7 +2953,9 @@ export const AssetsView: React.FC<AssetsViewProps> = ({
                       model: '',
                       category: 'ماشین‌آلات راهسازی و خاکی',
                       machineType: 'excavator',
+                      defaultEngineModel: '',
                       aliases: [],
+                      notes: '',
                       isCustom: true,
                       specs: { ...earthmovingCatalog[0].specs, specsSource: 'ثبت دستی در کاتالوگ OMK.CMMS' }
                     })

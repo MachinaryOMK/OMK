@@ -1,8 +1,54 @@
-import { PrintSettings } from '../types/print';
+import { PersianFontOption, PrintSettings } from '../types/print';
+import notoArabicFontUrl from '@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2?url';
+import vazirmatnArabicFontUrl from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url';
+import bNazaninRegularUrl from '../assets/fonts/b-nazanin-regular.ttf?url';
+import bNazaninBoldUrl from '../assets/fonts/b-nazanin-bold.ttf?url';
+import bZarRegularUrl from '../assets/fonts/b-zar-regular.ttf?url';
+import bZarBoldUrl from '../assets/fonts/b-zar-bold.ttf?url';
+import bTitrBoldUrl from '../assets/fonts/b-titr-bold.ttf?url';
+import bMitraRegularUrl from '../assets/fonts/b-mitra-regular.ttf?url';
+import bMitraBoldUrl from '../assets/fonts/b-mitra-bold.ttf?url';
+import bYekanRegularUrl from '../assets/fonts/b-yekan-regular.ttf?url';
 
 export type PrintScope = 'page' | 'modal';
 
 const DYNAMIC_STYLE_ID = 'omk-dynamic-print-style';
+const PRINT_FONT_FACES = `
+@font-face {
+  font-family: 'Vazirmatn Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('${vazirmatnArabicFontUrl}') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans Arabic Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  src: url('${notoArabicFontUrl}') format('woff2');
+}
+@font-face { font-family: 'B Nazanin'; font-style: normal; font-weight: 400; src: url('${bNazaninRegularUrl}') format('truetype'); }
+@font-face { font-family: 'B Nazanin'; font-style: normal; font-weight: 700; src: url('${bNazaninBoldUrl}') format('truetype'); }
+@font-face { font-family: 'B Zar'; font-style: normal; font-weight: 400; src: url('${bZarRegularUrl}') format('truetype'); }
+@font-face { font-family: 'B Zar'; font-style: normal; font-weight: 700; src: url('${bZarBoldUrl}') format('truetype'); }
+@font-face { font-family: 'B Titr'; font-style: normal; font-weight: 700; src: url('${bTitrBoldUrl}') format('truetype'); }
+@font-face { font-family: 'B Mitra'; font-style: normal; font-weight: 400; src: url('${bMitraRegularUrl}') format('truetype'); }
+@font-face { font-family: 'B Mitra'; font-style: normal; font-weight: 700; src: url('${bMitraBoldUrl}') format('truetype'); }
+@font-face { font-family: 'B Yekan'; font-style: normal; font-weight: 400; src: url('${bYekanRegularUrl}') format('truetype'); }
+`;
+
+function getPrintFontStack(fontFamily: PersianFontOption): string {
+  const stacks: Record<PersianFontOption, string> = {
+    vazir: "'Vazirmatn Variable', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif",
+    noto: "'Noto Sans Arabic Variable', 'Vazirmatn Variable', Tahoma, sans-serif",
+    'b-nazanin': "'B Nazanin', 'BNazanin', 'Vazirmatn Variable', Tahoma, sans-serif",
+    'b-zar': "'B Zar', 'BZar', 'Vazirmatn Variable', Tahoma, sans-serif",
+    'b-titr': "'B Titr', 'BTitr', 'Vazirmatn Variable', Tahoma, sans-serif",
+    'b-mitra': "'B Mitra', 'BMitra', 'Vazirmatn Variable', Tahoma, sans-serif",
+    'b-yekan': "'B Yekan', 'BYekan', 'Vazirmatn Variable', Tahoma, sans-serif",
+    tahoma: "Tahoma, 'Vazirmatn Variable', sans-serif",
+  };
+  return stacks[fontFamily];
+}
 
 export function applyDynamicPrintPageCSS(settings: PrintSettings): void {
   if (typeof document === 'undefined') return;
@@ -13,12 +59,10 @@ export function applyDynamicPrintPageCSS(settings: PrintSettings): void {
     document.head.appendChild(styleEl);
   }
 
-  const fontStack =
-    settings.fontFamily === 'yekan'
-      ? "'Noto Sans Arabic', 'Vazirmatn', Tahoma, sans-serif"
-      : "'Vazirmatn', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif";
+  const fontStack = getPrintFontStack(settings.fontFamily);
 
   styleEl.textContent = `
+${PRINT_FONT_FACES}
 @media print {
   @page {
     size: ${settings.paperSize} ${settings.orientation};
@@ -31,6 +75,9 @@ export function applyDynamicPrintPageCSS(settings: PrintSettings): void {
   #omk-print-root {
     font-size: ${settings.fontSizePt}pt !important;
   }
+  #omk-print-root .print-sheet {
+    padding: 0 !important;
+  }
 }
 `;
 }
@@ -40,10 +87,7 @@ export function buildStandalonePrintHTML(
   bodyHtml: string,
   settings: PrintSettings
 ): string {
-  const fontStack =
-    settings.fontFamily === 'yekan'
-      ? "'Noto Sans Arabic', 'Vazirmatn', Tahoma, sans-serif"
-      : "'Vazirmatn', Tahoma, -apple-system, BlinkMacSystemFont, sans-serif";
+  const fontStack = getPrintFontStack(settings.fontFamily);
 
   const bwStyle = settings.highContrastBW
     ? `
@@ -64,6 +108,7 @@ export function buildStandalonePrintHTML(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title.replace(/</g, '&lt;')}</title>
   <style>
+    ${PRINT_FONT_FACES}
     @page {
       size: ${settings.paperSize} ${settings.orientation};
       margin: ${settings.marginMm}mm;
@@ -84,7 +129,7 @@ export function buildStandalonePrintHTML(
       width: 100%;
       color: #0f172a;
       background: #ffffff;
-      padding: 4mm;
+      padding: 0 !important;
     }
     table {
       width: 100%;
@@ -114,6 +159,8 @@ export function buildStandalonePrintHTML(
     .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .sm\\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .flex { display: flex; }
     .justify-between { justify-content: space-between; }
     .items-center { align-items: center; }
@@ -145,6 +192,11 @@ export function buildStandalonePrintHTML(
     .border-dashed { border-style: dashed; }
     .text-slate-500, .text-slate-600 { color: #475569; }
     .print-hidden, .print\\:hidden { display: none !important; }
+    .service-dispatch-item { page-break-after: always; break-after: page; }
+    .service-dispatch-item:last-child { page-break-after: auto; break-after: auto; }
+    @media print {
+      .print-sheet { padding: 0 !important; }
+    }
     ${bwStyle}
   </style>
 </head>

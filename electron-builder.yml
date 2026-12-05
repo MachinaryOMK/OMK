@@ -6,7 +6,7 @@ compression: normal
 
 directories:
   output: release
-  buildResources: build
+  buildResources: public
 
 files:
   - dist/**/*
@@ -14,10 +14,6 @@ files:
   - electron/**/*
   - package.json
   - "!node_modules/**/*"
-
-extraResources:
-  - from: build/icon.ico
-    to: icon.ico
 
 win:
   target:
@@ -27,7 +23,7 @@ win:
     - target: portable
       arch:
         - x64
-  icon: build/icon.ico
+  icon: public/pwa-512x512.png
   executableName: OMK-CMMS
   requestedExecutionLevel: asInvoker
   signAndEditExecutable: true

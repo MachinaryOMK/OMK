@@ -214,14 +214,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {!heroImgError && (
               <img
                 src={heroChabaharFleet}
-                alt="ناوگان ماشین‌آلات سنگین کارگاه چابهار"
+                alt="ناوگان ماشین‌آلات سنگین کارگاه میناب"
                 onError={() => setHeroImgError(true)}
                 className="absolute inset-0 w-full h-full object-cover object-center"
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-l from-[#121824] via-[#121824]/35 to-transparent hidden lg:block" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f17]/90 via-black/25 to-transparent" />
-            <div className="relative h-full flex items-end justify-between p-4 sm:p-5">
+            <div className="theme-dark-text relative h-full flex items-end justify-between p-4 sm:p-5">
               <div>
                 <p className="text-xs font-bold text-white">{activeWorkshop}</p>
                 <p className="text-[11px] text-slate-300 mt-0.5 tabular-nums">

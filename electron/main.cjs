@@ -1,6 +1,7 @@
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { createLocalSyncServer } = require('./local-sync.cjs');
 
 // Ensure single instance on Windows so desktop shortcut / installer launches focus existing window
 const gotTheLock = app.requestSingleInstanceLock();
@@ -12,6 +13,7 @@ if (!gotTheLock) {
 app.setAppUserModelId('com.omk.cmms');
 
 let mainWindow = null;
+let localSyncService = null;
 
 function resolveAppIcon() {
   const candidates = [
@@ -32,8 +34,8 @@ function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1366,
     height: 860,
-    minWidth: 1024,
-    minHeight: 680,
+    minWidth: 360,
+    minHeight: 500,
     title: 'OMK.CMMS',
     icon: resolveAppIcon(),
     backgroundColor: '#0b0f17',
@@ -110,7 +112,19 @@ ipcMain.handle('omk:get-app-info', () => ({
   arch: process.arch,
 }));
 
+ipcMain.handle('omk:local-sync-start', async () => {
+  if (!localSyncService) throw new Error('Local sync service is not ready');
+  return localSyncService.start();
+});
+
+ipcMain.handle('omk:local-sync-publish', async (_event, snapshot) => {
+  if (!localSyncService) throw new Error('Local sync service is not ready');
+  if (typeof snapshot !== 'string') throw new Error('Invalid local sync snapshot');
+  await localSyncService.publish(snapshot);
+});
+
 app.whenReady().then(() => {
+  localSyncService = createLocalSyncServer({ app, getWindow: () => mainWindow });
   createMainWindow();
 
   app.on('activate', () => {

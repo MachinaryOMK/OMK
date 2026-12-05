@@ -1,6 +1,7 @@
 const IDB_NAME = 'omk_cmms_offline_db';
-const IDB_VERSION = 1;
+const IDB_VERSION = 2;
 const STORE_NAME = 'snapshots';
+const ATTACHMENT_STORE_NAME = 'attachments';
 
 export interface OfflineCacheDiagnostics {
   swSupported: boolean;
@@ -11,6 +12,12 @@ export interface OfflineCacheDiagnostics {
   storageUsedMB: number | null;
   storageQuotaMB: number | null;
   isPersisted: boolean;
+}
+
+export interface AttachmentArchiveItem {
+  id: string;
+  type: string;
+  data: string;
 }
 
 function openOfflineDB(): Promise<IDBDatabase> {
@@ -25,10 +32,114 @@ function openOfflineDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
       }
+      if (!db.objectStoreNames.contains(ATTACHMENT_STORE_NAME)) {
+        db.createObjectStore(ATTACHMENT_STORE_NAME);
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error('Failed to open IndexedDB'));
   });
+}
+
+export async function saveAttachmentToIndexedDB(id: string, file: Blob): Promise<void> {
+  const db = await openOfflineDB();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(ATTACHMENT_STORE_NAME, 'readwrite');
+      tx.objectStore(ATTACHMENT_STORE_NAME).put(file, id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Failed to save attachment'));
+      tx.onabort = () => reject(tx.error || new Error('Attachment save was aborted'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function loadAttachmentFromIndexedDB(id: string): Promise<Blob | null> {
+  const db = await openOfflineDB();
+  try {
+    return await new Promise<Blob | null>((resolve, reject) => {
+      const tx = db.transaction(ATTACHMENT_STORE_NAME, 'readonly');
+      const request = tx.objectStore(ATTACHMENT_STORE_NAME).get(id);
+      request.onsuccess = () => resolve((request.result as Blob | undefined) ?? null);
+      request.onerror = () => reject(request.error || new Error('Failed to load attachment'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteAttachmentFromIndexedDB(id: string): Promise<void> {
+  const db = await openOfflineDB();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(ATTACHMENT_STORE_NAME, 'readwrite');
+      tx.objectStore(ATTACHMENT_STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('Failed to delete attachment'));
+      tx.onabort = () => reject(tx.error || new Error('Attachment deletion was aborted'));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function exportAttachmentsFromIndexedDB(): Promise<AttachmentArchiveItem[]> {
+  const db = await openOfflineDB();
+  try {
+    const records = await new Promise<Array<{ id: IDBValidKey; file: Blob }>>((resolve, reject) => {
+      const tx = db.transaction(ATTACHMENT_STORE_NAME, 'readonly');
+      const store = tx.objectStore(ATTACHMENT_STORE_NAME);
+      const keysRequest = store.getAllKeys();
+      const valuesRequest = store.getAll();
+      tx.onerror = () => reject(tx.error || new Error('Failed to read saved attachments'));
+      tx.onabort = () => reject(tx.error || new Error('Attachment export was aborted'));
+      tx.oncomplete = () => {
+        const keys = keysRequest.result;
+        const values = valuesRequest.result as Blob[];
+        resolve(keys.flatMap((id, index) =>
+          typeof id === 'string' && values[index] instanceof Blob
+            ? [{ id, file: values[index] }]
+            : []
+        ));
+      };
+    });
+
+    return await Promise.all(records.map(async ({ id, file }) => {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      return { id: String(id), type: file.type || 'application/octet-stream', data: btoa(binary) };
+    }));
+  } finally {
+    db.close();
+  }
+}
+
+export async function importAttachmentsToIndexedDB(
+  attachments: AttachmentArchiveItem[]
+): Promise<void> {
+  for (const attachment of attachments) {
+    if (
+      typeof attachment?.id !== 'string' ||
+      typeof attachment.type !== 'string' ||
+      typeof attachment.data !== 'string'
+    ) {
+      throw new Error('Invalid attachment archive entry');
+    }
+    const binary = atob(attachment.data);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    await saveAttachmentToIndexedDB(
+      attachment.id,
+      new Blob([bytes], { type: attachment.type })
+    );
+  }
 }
 
 export async function saveSnapshotToIndexedDB(key: string, payload: unknown): Promise<void> {

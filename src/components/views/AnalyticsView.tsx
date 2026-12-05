@@ -327,10 +327,10 @@ export const AnalyticsView: React.FC = () => {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       const text = event.target?.result as string;
       if (text) {
-        const ok = importDatabaseJSON(text);
+        const ok = await importDatabaseJSON(text);
         setStatusBanner(
           ok
             ? { text: 'پایگاه داده کارخانه با موفقیت بازیابی شد.', tone: 'success' }
@@ -1016,7 +1016,15 @@ export const AnalyticsView: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
           <button
-            onClick={exportDatabaseJSON}
+            onClick={() =>
+              void exportDatabaseJSON().catch((error: unknown) => {
+                console.error('Unable to export the OMK database:', error);
+                setStatusBanner({
+                  text: 'ساخت فایل خروجی ناموفق بود؛ فضای ذخیره‌سازی دستگاه را بررسی کنید.',
+                  tone: 'error',
+                });
+              })
+            }
             className="flex items-center justify-center gap-2 p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold transition cursor-pointer"
           >
             <Download className="w-4 h-4" />

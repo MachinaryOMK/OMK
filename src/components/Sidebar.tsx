@@ -12,7 +12,12 @@ import {
   ChevronLeft,
   FileSpreadsheet,
   Fuel,
-  X
+  X,
+  Type,
+  Sun,
+  Moon,
+  FileBadge,
+  Sparkles
 } from 'lucide-react';
 import { useOfflineSync } from '../context/OfflineSyncContext';
 import { evaluateSitePMPlan } from '../utils/pmStatus';
@@ -28,6 +33,8 @@ export type NavigationTab =
   | 'incidents'
   | 'analytics'
   | 'downloads'
+  | 'fleet_records'
+  | 'assistant'
   | 'profile';
 
 interface SidebarProps {
@@ -38,6 +45,9 @@ interface SidebarProps {
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
   onOpenSiteSwitcher?: () => void;
+  onOpenFontSettings: () => void;
+  isLightTheme: boolean;
+  onToggleTheme: () => void;
 }
 
 interface NavGroup {
@@ -58,7 +68,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   isMobileOpen = false,
   onCloseMobile,
-  onOpenSiteSwitcher
+  onOpenSiteSwitcher,
+  onOpenFontSettings,
+  isLightTheme,
+  onToggleTheme
 }) => {
   const {
     assets,
@@ -106,6 +119,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           badgeTone: 'red'
         },
         {
+          id: 'fleet_records',
+          label: 'اسناد، بیمه و تحویل',
+          icon: FileBadge,
+          badge: null
+        },
+        {
           id: 'fuel_logs',
           label: 'سوخت و کارکرد روزانه',
           icon: Fuel,
@@ -136,6 +155,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: AlertOctagon,
           badge: pendingIncidentsCount > 0 ? pendingIncidentsCount : null,
           badgeTone: 'red'
+        },
+        {
+          id: 'assistant',
+          label: 'دستیار آفلاین CMMS',
+          icon: Sparkles,
+          badge: null
         },
         {
           id: 'spareparts',
@@ -283,6 +308,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </p>
             <p className="text-[10px] text-slate-500 truncate">{activeProject}</p>
           </button>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile?.();
+                onOpenFontSettings();
+              }}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 text-[11px] font-medium text-slate-300 transition hover:bg-white/[0.08]"
+            >
+              <Type className="h-3.5 w-3.5 text-teal-400" />
+              فونت
+            </button>
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-2 text-[11px] font-medium text-slate-300 transition hover:bg-white/[0.08]"
+              aria-label={`تغییر به پوسته ${isLightTheme ? 'تیره' : 'روشن'}`}
+            >
+              {isLightTheme ? (
+                <Moon className="h-3.5 w-3.5 text-indigo-400" />
+              ) : (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              )}
+              {isLightTheme ? 'پوسته تیره' : 'پوسته روشن'}
+            </button>
+          </div>
         </div>
       )}
     </div>

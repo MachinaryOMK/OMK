@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   MachineryAsset,
   WorkOrder,
@@ -14,7 +15,9 @@ import {
   UsedPart,
   AttendanceRecord,
   LeaveRequest,
-  LeaveRequestStatus
+  LeaveRequestStatus,
+  FleetDocumentRecord,
+  DriverHandoverRecord
 } from '../types';
 import {
   initialAssets,
@@ -25,14 +28,34 @@ import {
   initialUsers
 } from '../data/initialData';
 import { rawSitePMPlans, rawSiteFuelRecords } from '../data/siteFleetData';
+import {
+  DEFAULT_PROJECT,
+  DEFAULT_WORKSHOP,
+  normalizeProjectName,
+  normalizeWorkshopName,
+} from '../constants/site';
 import { getTodayISODate, shiftISODate, enumerateISODates } from '../utils/dateUtils';
 import {
+  exportAttachmentsFromIndexedDB,
+  importAttachmentsToIndexedDB,
   saveSnapshotToIndexedDB,
   loadSnapshotFromIndexedDB,
-  requestPersistentStorage
+  requestPersistentStorage,
+  loadAttachmentFromIndexedDB
 } from '../utils/offlineStorage';
-import { db } from '../firebase';
-import { doc, setDoc, deleteDoc } from 'firebase/firestore';
+import type { AttachmentArchiveItem } from '../utils/offlineStorage';
+import { auth, db, storage } from '../firebase';
+import { useAuth } from './AuthContext';
+import { synchronizeWithLocalHost, testLocalSyncHost } from '../utils/localDeviceSync';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  setDoc,
+} from 'firebase/firestore';
+import { deleteObject, ref as storageRef, uploadBytes } from 'firebase/storage';
+import { onAuthStateChanged } from 'firebase/auth';
 import { queryOnlineMachineSpecs } from '../data/earthmovingDatabase';
 
 interface OfflineSyncContextType {
@@ -43,6 +66,8 @@ interface OfflineSyncContextType {
   isSyncing: boolean;
   lastSyncTime: string | null;
   syncQueue: SyncAction[];
+  cloudSyncReady: boolean;
+  syncError: string | null;
   
   // Data entities
   assets: MachineryAsset[];
@@ -67,6 +92,8 @@ interface OfflineSyncContextType {
   activeProject: string;
   availableWorkshops: string[];
   availableProjects: string[];
+  customJobTitles: string[];
+  addCustomJobTitle: (title: string) => boolean;
   setActiveSite: (workshop: string, project: string, applyToAssetIds?: string[]) => void;
 
   addWorkOrder: (wo: Omit<WorkOrder, 'id' | 'orderNumber' | 'createdAt'>) => void;
@@ -105,6 +132,8 @@ interface OfflineSyncContextType {
   // Personnel Attendance & Leave
   attendanceRecords: AttendanceRecord[];
   leaveRequests: LeaveRequest[];
+  fleetDocuments: FleetDocumentRecord[];
+  handovers: DriverHandoverRecord[];
   upsertAttendanceRecord: (record: Omit<AttendanceRecord, 'id' | 'recordedAt'>) => void;
   bulkMarkAttendance: (
     date: string,
@@ -120,6 +149,9 @@ interface OfflineSyncContextType {
     approvedBy?: string
   ) => void;
   deleteLeaveRequest: (id: string) => void;
+  addFleetDocument: (record: FleetDocumentRecord) => void;
+  deleteFleetDocument: (id: string) => void;
+  addHandover: (record: DriverHandoverRecord) => void;
 
   updateSparePartStock: (id: string, quantityDelta: number, reason: string) => void;
   addSparePart: (part: Omit<SparePart, 'id'>) => void;
@@ -134,8 +166,16 @@ interface OfflineSyncContextType {
   // Sync controls
   triggerSync: () => Promise<{ success: boolean; syncedCount: number }>;
   clearSyncQueue: () => void;
-  exportDatabaseJSON: () => void;
-  importDatabaseJSON: (jsonString: string) => boolean;
+  exportDatabaseJSON: () => Promise<void>;
+  importDatabaseJSON: (jsonString: string) => Promise<boolean>;
+  mergeDatabaseJSON: (jsonString: string) => Promise<{ success: boolean; conflictCount: number; error?: string }>;
+  createLocalSyncSnapshot: () => Promise<string>;
+  applyLocalSyncSnapshot: (jsonString: string) => Promise<boolean>;
+  localPeerConfig: LocalPeerConfig | null;
+  localPeerSyncStatus: LocalPeerSyncStatus;
+  configureLocalPeer: (baseUrl: string, pairingKey: string) => Promise<{ success: boolean; error?: string }>;
+  clearLocalPeer: () => void;
+  synchronizeLocalPeer: () => Promise<{ success: boolean; error?: string }>;
   resetToDefaultData: () => void;
 }
 
@@ -155,16 +195,184 @@ const LEGACY_DEMO_ASSET_IDS = new Set([
 ]);
 
 const FLEET_MIGRATION_KEY = 'omk_clickup_fleet_v2';
+const FLEET_DOCUMENTS_KEY = 'omk_fleet_documents_v1';
+const HANDOVERS_KEY = 'omk_fleet_handovers_v1';
+const LOCAL_SYNC_TOMBSTONES_KEY = 'omk_local_sync_tombstones_v1';
+const LOCAL_SYNC_DEVICE_ID_KEY = 'omk_local_sync_device_id_v1';
+
+interface LocalSyncTombstone {
+  entity: SyncAction['entity'];
+  id: string;
+  timestamp: string;
+}
+
+interface LocalPeerConfig {
+  baseUrl: string;
+  pairingKey: string;
+}
+
+interface LocalPeerSyncStatus {
+  isSyncing: boolean;
+  lastSuccess: string | null;
+  error: string | null;
+  conflictCount: number;
+}
+
+const LOCAL_PEER_CONFIG_KEY = 'omk_local_peer_config_v1';
+
+const readLocalPeerConfig = (): LocalPeerConfig | null => {
+  try {
+    const saved = localStorage.getItem(LOCAL_PEER_CONFIG_KEY);
+    const parsed: unknown = saved ? JSON.parse(saved) : null;
+    if (!parsed || typeof parsed !== 'object') return null;
+    const record = parsed as Record<string, unknown>;
+    return typeof record.baseUrl === 'string' && typeof record.pairingKey === 'string'
+      ? { baseUrl: record.baseUrl, pairingKey: record.pairingKey }
+      : null;
+  } catch (error) {
+    console.error('Unable to load paired local sync host:', error);
+    return null;
+  }
+};
+
+const readLocalSyncTombstones = (): LocalSyncTombstone[] => {
+  try {
+    const saved = localStorage.getItem(LOCAL_SYNC_TOMBSTONES_KEY);
+    const parsed: unknown = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (item): item is LocalSyncTombstone =>
+            typeof item?.entity === 'string' &&
+            typeof item?.id === 'string' &&
+            typeof item?.timestamp === 'string'
+        )
+      : [];
+  } catch (error) {
+    console.error('Unable to load local sync deletions:', error);
+    return [];
+  }
+};
+
+const getLocalSyncDeviceId = (): string => {
+  const saved = localStorage.getItem(LOCAL_SYNC_DEVICE_ID_KEY);
+  if (saved) return saved;
+  const id = `device-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  localStorage.setItem(LOCAL_SYNC_DEVICE_ID_KEY, id);
+  return id;
+};
+const SYNC_COLLECTIONS: Partial<Record<SyncAction['entity'], string>> = {
+  asset: 'assets',
+  workOrder: 'workOrders',
+  sparePart: 'spareParts',
+  preventiveTask: 'preventiveTasks',
+  incident: 'incidents',
+  sitePMPlan: 'sitePMPlans',
+  fuelRecord: 'fuelRecords',
+  dailyLog: 'dailyLogs',
+  attendance: 'attendance',
+  leaveRequest: 'leaveRequests',
+  fleetDocument: 'fleetDocuments',
+  handover: 'handovers',
+  user: 'users',
+};
+
+function readStoredList<T>(key: string): T[] {
+  try {
+    const stored = localStorage.getItem(key);
+    if (!stored) return [];
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch (error) {
+    console.error(`Unable to load cached records (${key}):`, error);
+    return [];
+  }
+}
+
+function getSyncActionId(action: SyncAction): string | undefined {
+  if (!action.data || typeof action.data !== 'object') return undefined;
+  const record = action.data as Record<string, unknown>;
+  return typeof record.id === 'string' ? record.id : undefined;
+}
+
+const mergeRecordLists = (
+  existing: unknown,
+  incoming: unknown,
+  sourceId: string
+): { records: Record<string, unknown>[]; conflictCount: number } => {
+  const records = Array.isArray(existing)
+    ? existing.filter(
+        (item): item is Record<string, unknown> & { id: string } =>
+          typeof item?.id === 'string'
+      )
+    : [];
+  const byId = new Map(records.map((record) => [record.id, record]));
+  let conflictCount = 0;
+  const sourceSuffix = sourceId.replace(/[^a-zA-Z0-9_-]/g, '').slice(-8) || 'device';
+
+  if (!Array.isArray(incoming)) return { records, conflictCount };
+  for (const candidate of incoming) {
+    if (!candidate || typeof candidate !== 'object' || typeof candidate.id !== 'string') continue;
+    const record = candidate as Record<string, unknown> & { id: string };
+    const current = byId.get(record.id);
+    if (!current) {
+      records.push(record);
+      byId.set(record.id, record);
+      continue;
+    }
+    if (JSON.stringify(current) === JSON.stringify(record)) continue;
+
+    const conflictId = `${record.id}--conflict-${sourceSuffix}`;
+    if (!byId.has(conflictId)) {
+      const conflict = {
+        ...record,
+        id: conflictId,
+        syncConflictOf: record.id,
+        syncConflictSource: sourceId,
+      };
+      records.push(conflict);
+      byId.set(conflictId, conflict);
+      conflictCount += 1;
+    }
+  }
+  return { records, conflictCount };
+};
+
+const mergeAttachmentArchives = (
+  existing: AttachmentArchiveItem[],
+  incoming: AttachmentArchiveItem[],
+  sourceId: string
+): { attachments: AttachmentArchiveItem[]; conflictCount: number } => {
+  const attachments = [...existing];
+  const byId = new Map(attachments.map((item) => [item.id, item]));
+  let conflictCount = 0;
+  const sourceSuffix = sourceId.replace(/[^a-zA-Z0-9_-]/g, '').slice(-8) || 'device';
+  for (const attachment of incoming) {
+    const current = byId.get(attachment.id);
+    if (!current) {
+      attachments.push(attachment);
+      byId.set(attachment.id, attachment);
+    } else if (current.data !== attachment.data || current.type !== attachment.type) {
+      const conflictId = `${attachment.id}--conflict-${sourceSuffix}`;
+      if (!byId.has(conflictId)) {
+        const conflict = { ...attachment, id: conflictId };
+        attachments.push(conflict);
+        byId.set(conflictId, conflict);
+        conflictCount += 1;
+      }
+    }
+  }
+  return { attachments, conflictCount };
+};
 
 const buildInitialAttendance = (): AttendanceRecord[] => {
   const today = getTodayISODate();
-  return initialUsers.map((u, idx) => ({
+  return initialUsers.filter((user) => !user.id.startsWith('driver-seed-')).map((u, idx) => ({
     id: `att-seed-${u.id}-${today}`,
     personnelId: u.id,
     personnelName: u.fullName,
     personnelCode: u.personnelCode,
     role: u.role,
-    workshopLocation: u.workshopLocation || 'کارگاه عملیاتی چابهار',
+    workshopLocation: u.workshopLocation || DEFAULT_WORKSHOP,
     date: today,
     status: idx === 4 ? 'mission' : 'present',
     checkIn: '07:00',
@@ -189,7 +397,7 @@ const buildInitialLeaves = (): LeaveRequest[] => {
       personnelName: 'حسن کریمی',
       personnelCode: 'OMK-104',
       role: 'تکنسین فنی نت',
-      workshopLocation: 'کارگاه عملیاتی چابهار',
+      workshopLocation: DEFAULT_WORKSHOP,
       leaveType: 'annual',
       startDate: nextWeekStart,
       endDate: nextWeekEnd,
@@ -205,7 +413,7 @@ const buildInitialLeaves = (): LeaveRequest[] => {
       personnelName: 'سعید مرادی',
       personnelCode: 'OMK-103',
       role: 'سرپرست برق و کنترل',
-      workshopLocation: 'کارگاه بندر شهید بهشتی چابهار',
+      workshopLocation: DEFAULT_WORKSHOP,
       leaveType: 'mission',
       startDate: lastWeekStart,
       endDate: lastWeekEnd,
@@ -247,7 +455,42 @@ const upgradeStaleFleetSpecs = (list: MachineryAsset[]): MachineryAsset[] => {
   });
 };
 
+const normalizeSiteAsset = (asset: MachineryAsset): MachineryAsset => ({
+  ...asset,
+  workshopLocation: normalizeWorkshopName(asset.workshopLocation),
+  projectName: normalizeProjectName(asset.projectName),
+});
+
+const normalizeSiteRecord = <T extends object>(record: T): T => {
+  const normalized = { ...record } as Record<string, unknown>;
+  if (typeof normalized.workshopLocation === 'string') {
+    normalized.workshopLocation = normalizeWorkshopName(normalized.workshopLocation);
+  }
+  if (typeof normalized.workshop === 'string') {
+    normalized.workshop = normalizeWorkshopName(normalized.workshop);
+  }
+  if (typeof normalized.location === 'string') {
+    normalized.location = normalizeWorkshopName(normalized.location);
+  }
+  if (typeof normalized.projectName === 'string') {
+    normalized.projectName = normalizeProjectName(normalized.projectName);
+  }
+  return normalized as T;
+};
+
+const normalizeNameList = (
+  value: unknown,
+  defaults: string[],
+  normalize: (name?: string) => string
+): string[] => {
+  const savedNames = Array.isArray(value)
+    ? value.filter((name): name is string => typeof name === 'string').map(normalize)
+    : [];
+  return Array.from(new Set([...defaults, ...savedNames]));
+};
+
 export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser, isLocallyAuthenticated } = useAuth();
   const needsFleetMigration =
     typeof localStorage !== 'undefined' && !localStorage.getItem(FLEET_MIGRATION_KEY);
 
@@ -280,31 +523,42 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, []);
 
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [cloudUserId, setCloudUserId] = useState<string | null>(auth.currentUser?.uid || null);
+  const [cloudSyncReady, setCloudSyncReady] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(() => {
     return localStorage.getItem('aranet_last_sync_time') || 'لحظاتی پیش';
   });
+  const [localSyncTombstones, setLocalSyncTombstones] = useState<LocalSyncTombstone[]>(
+    readLocalSyncTombstones
+  );
+  const [localPeerConfig, setLocalPeerConfig] = useState<LocalPeerConfig | null>(
+    readLocalPeerConfig
+  );
+  const [localPeerSyncStatus, setLocalPeerSyncStatus] = useState<LocalPeerSyncStatus>({
+    isSyncing: false,
+    lastSuccess: null,
+    error: null,
+    conflictCount: 0,
+  });
+  const localPeerSyncInProgressRef = useRef(false);
 
   const [activeWorkshop, setActiveWorkshop] = useState<string>(() => {
-    return localStorage.getItem('omk_active_workshop') || 'کارگاه عملیاتی چابهار';
+    return normalizeWorkshopName(localStorage.getItem('omk_active_workshop') || undefined);
   });
 
   const [activeProject, setActiveProject] = useState<string>(() => {
-    return localStorage.getItem('omk_active_project') || 'پروژه راهسازی و زیرساخت چابهار';
+    return normalizeProjectName(localStorage.getItem('omk_active_project') || undefined);
   });
 
   const [customWorkshops, setCustomWorkshops] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('omk_custom_workshops');
       return saved
-        ? JSON.parse(saved)
-        : [
-            'کارگاه عملیاتی چابهار',
-            'کارگاه بندر شهید بهشتی چابهار',
-            'کارگاه بندرعباس',
-            'کارگاه مرکزی سیرجان'
-          ];
+        ? normalizeNameList(JSON.parse(saved), [DEFAULT_WORKSHOP], normalizeWorkshopName)
+        : [DEFAULT_WORKSHOP, 'کارگاه بندرعباس', 'کارگاه مرکزی سیرجان'];
     } catch {
-      return ['کارگاه عملیاتی چابهار', 'کارگاه بندر شهید بهشتی چابهار'];
+      return [DEFAULT_WORKSHOP];
     }
   });
 
@@ -312,17 +566,16 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       const saved = localStorage.getItem('omk_custom_projects');
       return saved
-        ? JSON.parse(saved)
-        : [
-            'پروژه راهسازی و زیرساخت چابهار',
-            'پروژه توسعه بندر شهید بهشتی',
-            'پروژه راه‌آهن چابهار - زاهدان',
-            'پروژه آزادراهی و خاک‌برداری'
-          ];
+        ? normalizeNameList(JSON.parse(saved), [DEFAULT_PROJECT], normalizeProjectName)
+        : [DEFAULT_PROJECT, 'پروژه توسعه بندر شهید بهشتی', 'پروژه آزادراهی و خاک‌برداری'];
     } catch {
-      return ['پروژه راهسازی و زیرساخت چابهار'];
+      return [DEFAULT_PROJECT];
     }
   });
+
+  const [customJobTitles, setCustomJobTitles] = useState<string[]>(() =>
+    readStoredList<string>('omk_custom_job_titles')
+  );
 
   // Sync queue for offline buffered changes
   const [syncQueue, setSyncQueue] = useState<SyncAction[]>(() => {
@@ -338,9 +591,15 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [assets, setAssets] = useState<MachineryAsset[]>(() => {
     try {
       const saved = localStorage.getItem('aranet_db_assets');
-      if (!saved) return initialAssets;
+      if (!saved) return initialAssets.map(normalizeSiteAsset);
       const parsed: MachineryAsset[] = JSON.parse(saved);
-      if (!needsFleetMigration) return upgradeStaleFleetSpecs(parsed);
+      if (!needsFleetMigration) {
+        const seedMap = new Map(initialAssets.map((asset) => [asset.id, asset]));
+        return upgradeStaleFleetSpecs(parsed.map((asset) => normalizeSiteAsset({
+          ...asset,
+          plateNumber: asset.plateNumber || seedMap.get(asset.id)?.plateNumber || undefined
+        })));
+      }
 
       const freshMap = new Map(initialAssets.map((a) => [a.id, a]));
       const customUserAssets = parsed.filter(
@@ -360,9 +619,10 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
           lastServiceHours: hadPlaceholder3200 ? seedAsset.lastServiceHours : existing.lastServiceHours,
           nextServiceHours: hadPlaceholder3200 ? seedAsset.nextServiceHours : existing.nextServiceHours,
           lastServiceDate: hadPlaceholder3200 ? seedAsset.lastServiceDate : existing.lastServiceDate,
+          plateNumber: existing.plateNumber || seedAsset.plateNumber,
         };
       });
-      return upgradeStaleFleetSpecs([...updatedSiteAssets, ...customUserAssets]);
+      return upgradeStaleFleetSpecs([...updatedSiteAssets, ...customUserAssets].map(normalizeSiteAsset));
     } catch {
       return initialAssets;
     }
@@ -416,11 +676,11 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const saved = localStorage.getItem('aranet_db_incidents');
       if (!saved) return initialIncidents;
       const parsed: IncidentReport[] = JSON.parse(saved);
-      if (!needsFleetMigration) return parsed;
+      if (!needsFleetMigration) return parsed.map(normalizeSiteRecord);
       const nonLegacy = parsed.filter((i) => !LEGACY_DEMO_ASSET_IDS.has(i.assetId));
       const existingIds = new Set(nonLegacy.map((i) => i.id));
       const newSeeds = initialIncidents.filter((s) => !existingIds.has(s.id));
-      return [...nonLegacy, ...newSeeds];
+      return [...nonLegacy, ...newSeeds].map(normalizeSiteRecord);
     } catch {
       return initialIncidents;
     }
@@ -462,7 +722,9 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [dailyLogs, setDailyLogs] = useState<DailyMeterLog[]>(() => {
     try {
       const saved = localStorage.getItem('omk_db_daily_logs');
-      return saved ? JSON.parse(saved) : [];
+      return saved
+        ? (JSON.parse(saved) as DailyMeterLog[]).map(normalizeSiteRecord)
+        : [];
     } catch {
       return [];
     }
@@ -471,7 +733,9 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(() => {
     try {
       const saved = localStorage.getItem('omk_db_attendance');
-      return saved ? JSON.parse(saved) : buildInitialAttendance();
+      return saved
+        ? (JSON.parse(saved) as AttendanceRecord[]).map(normalizeSiteRecord)
+        : buildInitialAttendance();
     } catch {
       return buildInitialAttendance();
     }
@@ -480,16 +744,70 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() => {
     try {
       const saved = localStorage.getItem('omk_db_leaves');
-      return saved ? JSON.parse(saved) : buildInitialLeaves();
+      return saved
+        ? (JSON.parse(saved) as LeaveRequest[]).map(normalizeSiteRecord)
+        : buildInitialLeaves();
     } catch {
       return buildInitialLeaves();
     }
   });
 
+  const [fleetDocuments, setFleetDocuments] = useState<FleetDocumentRecord[]>(() =>
+    readStoredList<FleetDocumentRecord>(FLEET_DOCUMENTS_KEY)
+  );
+  const [handovers, setHandovers] = useState<DriverHandoverRecord[]>(() =>
+    readStoredList<DriverHandoverRecord>(HANDOVERS_KEY).map(normalizeSiteRecord)
+  );
+
+  const liveDataRef = useRef({
+    assets,
+    workOrders,
+    preventiveTasks,
+    spareParts,
+    incidents,
+    sitePMPlans,
+    fuelRecords,
+    dailyLogs,
+    attendanceRecords,
+    leaveRequests,
+    fleetDocuments,
+    handovers,
+    syncQueue,
+  });
+  liveDataRef.current = {
+    assets,
+    workOrders,
+    preventiveTasks,
+    spareParts,
+    incidents,
+    sitePMPlans,
+    fuelRecords,
+    dailyLogs,
+    attendanceRecords,
+    leaveRequests,
+    fleetDocuments,
+    handovers,
+    syncQueue,
+  };
+  const remoteIdsRef = useRef(new Map<string, Set<string>>());
+  const sharedConfigExistsRef = useRef(false);
+  const syncInProgressRef = useRef(false);
+  const lastAutoSyncKeyRef = useRef<string | null>(null);
+
+  useEffect(() => onAuthStateChanged(auth, (user) => {
+    setCloudUserId(user?.uid || null);
+    setCloudSyncReady(false);
+    setSyncError(null);
+  }), []);
+
   // LocalStorage Persist effects
   useEffect(() => {
     localStorage.setItem('aranet_sync_queue', JSON.stringify(syncQueue));
   }, [syncQueue]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_SYNC_TOMBSTONES_KEY, JSON.stringify(localSyncTombstones));
+  }, [localSyncTombstones]);
 
   useEffect(() => {
     localStorage.setItem('aranet_db_assets', JSON.stringify(assets));
@@ -532,6 +850,14 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [leaveRequests]);
 
   useEffect(() => {
+    localStorage.setItem(FLEET_DOCUMENTS_KEY, JSON.stringify(fleetDocuments));
+  }, [fleetDocuments]);
+
+  useEffect(() => {
+    localStorage.setItem(HANDOVERS_KEY, JSON.stringify(handovers));
+  }, [handovers]);
+
+  useEffect(() => {
     localStorage.setItem('omk_active_workshop', activeWorkshop);
   }, [activeWorkshop]);
 
@@ -547,6 +873,10 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     localStorage.setItem('omk_custom_projects', JSON.stringify(customProjects));
   }, [customProjects]);
 
+  useEffect(() => {
+    localStorage.setItem('omk_custom_job_titles', JSON.stringify(customJobTitles));
+  }, [customJobTitles]);
+
   // Request persistent storage & restore from IndexedDB snapshot if localStorage was wiped
   useEffect(() => {
     requestPersistentStorage().catch(() => {});
@@ -555,16 +885,30 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (!hasAssetsInLS) {
       loadSnapshotFromIndexedDB<Record<string, unknown>>('omk_full_snapshot').then((snap) => {
         if (!snap) return;
-        if (Array.isArray(snap.assets)) setAssets(snap.assets as MachineryAsset[]);
+        if (Array.isArray(snap.assets)) {
+          setAssets((snap.assets as MachineryAsset[]).map(normalizeSiteAsset));
+        }
         if (Array.isArray(snap.workOrders)) setWorkOrders(snap.workOrders as WorkOrder[]);
         if (Array.isArray(snap.preventiveTasks)) setPreventiveTasks(snap.preventiveTasks as PreventiveTask[]);
         if (Array.isArray(snap.sitePMPlans)) setSitePMPlans(snap.sitePMPlans as SiteServicePlan[]);
         if (Array.isArray(snap.spareParts)) setSpareParts(snap.spareParts as SparePart[]);
-        if (Array.isArray(snap.incidents)) setIncidents(snap.incidents as IncidentReport[]);
+        if (Array.isArray(snap.incidents)) {
+          setIncidents((snap.incidents as IncidentReport[]).map(normalizeSiteRecord));
+        }
         if (Array.isArray(snap.fuelRecords)) setFuelRecords(snap.fuelRecords as FuelRecord[]);
-        if (Array.isArray(snap.dailyLogs)) setDailyLogs(snap.dailyLogs as DailyMeterLog[]);
-        if (Array.isArray(snap.attendanceRecords)) setAttendanceRecords(snap.attendanceRecords as AttendanceRecord[]);
-        if (Array.isArray(snap.leaveRequests)) setLeaveRequests(snap.leaveRequests as LeaveRequest[]);
+        if (Array.isArray(snap.dailyLogs)) {
+          setDailyLogs((snap.dailyLogs as DailyMeterLog[]).map(normalizeSiteRecord));
+        }
+        if (Array.isArray(snap.attendanceRecords)) {
+          setAttendanceRecords((snap.attendanceRecords as AttendanceRecord[]).map(normalizeSiteRecord));
+        }
+        if (Array.isArray(snap.leaveRequests)) {
+          setLeaveRequests((snap.leaveRequests as LeaveRequest[]).map(normalizeSiteRecord));
+        }
+        if (Array.isArray(snap.fleetDocuments)) setFleetDocuments(snap.fleetDocuments as FleetDocumentRecord[]);
+        if (Array.isArray(snap.handovers)) {
+          setHandovers((snap.handovers as DriverHandoverRecord[]).map(normalizeSiteRecord));
+        }
         if (Array.isArray(snap.syncQueue)) setSyncQueue(snap.syncQueue as SyncAction[]);
       });
     }
@@ -584,6 +928,8 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dailyLogs,
         attendanceRecords,
         leaveRequests,
+        fleetDocuments,
+        handovers,
         syncQueue
       });
     }, 350);
@@ -599,8 +945,184 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     dailyLogs,
     attendanceRecords,
     leaveRequests,
+    fleetDocuments,
+    handovers,
     syncQueue
   ]);
+
+  useEffect(() => {
+    if (!cloudUserId) {
+      remoteIdsRef.current.clear();
+      setCloudSyncReady(false);
+      return;
+    }
+
+    const requiredCollections = [
+      'assets',
+      'workOrders',
+      'preventiveTasks',
+      'spareParts',
+      'incidents',
+      'sitePMPlans',
+      'fuelRecords',
+      'dailyLogs',
+      'attendance',
+      'leaveRequests',
+      'fleetDocuments',
+      'handovers',
+      'sharedSettings',
+    ];
+    const serverSnapshots = new Set<string>();
+    let active = true;
+
+    const subscribeCollection = <T extends { id: string }>(
+      collectionName: string,
+      entity: SyncAction['entity'],
+      setRecords: (records: T[]) => void,
+      getLocalRecords: () => T[]
+    ) => onSnapshot(
+      collection(db, collectionName),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        const remoteRecords = snapshot.docs.map(
+          (item) => ({ ...item.data(), id: item.id }) as T
+        );
+        const remoteIds = new Set(remoteRecords.map((record) => record.id));
+        const previousIds =
+          remoteIdsRef.current.get(collectionName) ||
+          new Set<string>(readStoredList<string>(`omk_cloud_ids_${cloudUserId}_${collectionName}`));
+        remoteIdsRef.current.set(collectionName, remoteIds);
+
+        const queuedActions = liveDataRef.current.syncQueue.filter(
+          (item) => item.entity === entity
+        );
+        const pendingDeletes = new Set(
+          queuedActions
+            .filter((item) => item.actionType === 'delete')
+            .map((item) => getSyncActionId(item))
+            .filter((id): id is string => Boolean(id))
+        );
+        const pendingIds = new Set(
+          queuedActions
+            .map((item) => getSyncActionId(item))
+            .filter((id): id is string => Boolean(id))
+        );
+        const localById = new Map(
+          getLocalRecords().map((record) => [record.id, record])
+        );
+        const merged = new Map(
+          remoteRecords
+            .filter((record) => !pendingDeletes.has(record.id))
+            .map((record) => [record.id, record])
+        );
+
+        for (const [id, record] of localById) {
+          if (!remoteIds.has(id) && !previousIds.has(id) && !pendingDeletes.has(id)) {
+            merged.set(id, record);
+          }
+        }
+        for (const id of pendingIds) {
+          const localRecord = localById.get(id);
+          if (localRecord && !pendingDeletes.has(id)) merged.set(id, localRecord);
+        }
+        setRecords(Array.from(merged.values()));
+
+        if (!snapshot.metadata.fromCache) {
+          localStorage.setItem(
+            `omk_cloud_ids_${cloudUserId}_${collectionName}`,
+            JSON.stringify(Array.from(remoteIds))
+          );
+          serverSnapshots.add(collectionName);
+          if (serverSnapshots.size === requiredCollections.length) {
+            setCloudSyncReady(true);
+            setSyncError(null);
+          }
+        }
+      },
+      (error) => {
+        console.error(`Unable to subscribe to Firestore collection "${collectionName}":`, error);
+        serverSnapshots.delete(collectionName);
+        if (active) {
+          setCloudSyncReady(false);
+          setSyncError(`همگام‌سازی مجموعه «${collectionName}» در Firebase ناموفق است: ${error.message}`);
+        }
+      }
+    );
+
+    const unsubscribe = [
+      subscribeCollection('assets', 'asset', setAssets, () => liveDataRef.current.assets),
+      subscribeCollection('workOrders', 'workOrder', setWorkOrders, () => liveDataRef.current.workOrders),
+      subscribeCollection('preventiveTasks', 'preventiveTask', setPreventiveTasks, () => liveDataRef.current.preventiveTasks),
+      subscribeCollection('spareParts', 'sparePart', setSpareParts, () => liveDataRef.current.spareParts),
+      subscribeCollection('incidents', 'incident', setIncidents, () => liveDataRef.current.incidents),
+      subscribeCollection('sitePMPlans', 'sitePMPlan', setSitePMPlans, () => liveDataRef.current.sitePMPlans),
+      subscribeCollection('fuelRecords', 'fuelRecord', setFuelRecords, () => liveDataRef.current.fuelRecords),
+      subscribeCollection('dailyLogs', 'dailyLog', setDailyLogs, () => liveDataRef.current.dailyLogs),
+      subscribeCollection('attendance', 'attendance', setAttendanceRecords, () => liveDataRef.current.attendanceRecords),
+      subscribeCollection('leaveRequests', 'leaveRequest', setLeaveRequests, () => liveDataRef.current.leaveRequests),
+      subscribeCollection('fleetDocuments', 'fleetDocument', setFleetDocuments, () => liveDataRef.current.fleetDocuments),
+      subscribeCollection('handovers', 'handover', setHandovers, () => liveDataRef.current.handovers),
+    ];
+    const unsubscribeSettings = onSnapshot(
+      doc(db, 'appConfig', 'shared'),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        sharedConfigExistsRef.current = snapshot.exists();
+        const pendingSettings = liveDataRef.current.syncQueue
+          .filter((item) => item.entity === 'settings' && item.actionType !== 'delete')
+          .reduce<Record<string, unknown>>((merged, item) => ({
+            ...merged,
+            ...(item.data && typeof item.data === 'object'
+              ? item.data as Record<string, unknown>
+              : {}),
+          }), {});
+        const settings = {
+          ...(snapshot.exists() ? snapshot.data() : {}),
+          ...pendingSettings,
+        };
+        if (snapshot.exists() || Object.keys(pendingSettings).length > 0) {
+          if (typeof settings.activeWorkshop === 'string') {
+            setActiveWorkshop(normalizeWorkshopName(settings.activeWorkshop));
+          }
+          if (typeof settings.activeProject === 'string') {
+            setActiveProject(normalizeProjectName(settings.activeProject));
+          }
+          if (Array.isArray(settings.customWorkshops)) {
+            setCustomWorkshops(
+              normalizeNameList(settings.customWorkshops, [DEFAULT_WORKSHOP], normalizeWorkshopName)
+            );
+          }
+          if (Array.isArray(settings.customProjects)) {
+            setCustomProjects(
+              normalizeNameList(settings.customProjects, [DEFAULT_PROJECT], normalizeProjectName)
+            );
+          }
+          if (Array.isArray(settings.customJobTitles)) setCustomJobTitles(settings.customJobTitles);
+        }
+        if (!snapshot.metadata.fromCache) {
+          serverSnapshots.add('sharedSettings');
+          if (serverSnapshots.size === requiredCollections.length) {
+            setCloudSyncReady(true);
+            setSyncError(null);
+          }
+        }
+      },
+      (error) => {
+        console.error('Unable to subscribe to shared app settings:', error);
+        serverSnapshots.delete('sharedSettings');
+        if (active) {
+          setCloudSyncReady(false);
+          setSyncError(`دریافت تنظیمات مشترک از Firebase ناموفق است: ${error.message}`);
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubscribe.forEach((stop) => stop());
+      unsubscribeSettings();
+    };
+  }, [cloudUserId]);
 
   // Queue helper
   const enqueueAction = useCallback((entity: SyncAction['entity'], actionType: SyncAction['actionType'], description: string, data: unknown) => {
@@ -612,92 +1134,258 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       description,
       data
     };
+    const id = getSyncActionId(action);
+    if (actionType === 'delete' && id) {
+      const tombstone: LocalSyncTombstone = {
+        entity,
+        id,
+        timestamp: new Date().toISOString(),
+      };
+      setLocalSyncTombstones((previous) =>
+        previous.some((item) => item.entity === entity && item.id === id)
+          ? previous.map((item) =>
+              item.entity === entity && item.id === id ? tombstone : item
+            )
+          : [...previous, tombstone]
+      );
+    }
+    const collectionName = SYNC_COLLECTIONS[entity];
+    const knownRemoteIds = collectionName ? remoteIdsRef.current.get(collectionName) : undefined;
+    if (actionType === 'delete' && id && collectionName && !knownRemoteIds?.has(id)) {
+      setSyncQueue((previous) => {
+        const hasQueuedCreate = previous.some(
+          (queued) =>
+            queued.entity === entity &&
+            queued.actionType === 'create' &&
+            getSyncActionId(queued) === id
+        );
+        return hasQueuedCreate
+          ? previous.filter(
+              (queued) => queued.entity !== entity || getSyncActionId(queued) !== id
+            )
+          : [...previous, action];
+      });
+      return;
+    }
     setSyncQueue((prev) => [...prev, action]);
   }, []);
 
   // Safe Sync execution (preserves queue when offline!)
   const triggerSync = useCallback(async () => {
     const browserOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-    if (isSyncing || isManualOffline || !browserOnline) {
+    if (syncInProgressRef.current || isSyncing || isManualOffline || !browserOnline) {
       return { success: false, syncedCount: 0 };
     }
-    if (syncQueue.length === 0) {
-      const nowStr = new Date().toLocaleTimeString('fa-IR') + ' - ' + new Date().toLocaleDateString('fa-IR');
-      setLastSyncTime(nowStr);
-      localStorage.setItem('aranet_last_sync_time', nowStr);
-      return { success: true, syncedCount: 0 };
+    if (!auth.currentUser || !cloudSyncReady) {
+      return { success: false, syncedCount: 0 };
     }
 
+    syncInProgressRef.current = true;
     setIsSyncing(true);
+    try {
     let syncedCount = 0;
     const failedItems: SyncAction[] = [];
+    const processedActionIds = new Set<string>();
+    const collections = SYNC_COLLECTIONS;
+    const entityRecords: Partial<Record<SyncAction['entity'], { id: string }[]>> = {
+      asset: assets,
+      workOrder: workOrders,
+      sparePart: spareParts,
+      preventiveTask: preventiveTasks,
+      incident: incidents,
+      sitePMPlan: sitePMPlans,
+      fuelRecord: fuelRecords,
+      dailyLog: dailyLogs,
+      attendance: attendanceRecords,
+      leaveRequest: leaveRequests,
+      fleetDocument: fleetDocuments,
+      handover: handovers,
+    };
+    const writeRecord = async (
+      entity: SyncAction['entity'],
+      record: { id: string } & Record<string, unknown>
+    ) => {
+      if (entity === 'settings') {
+        await setDoc(doc(db, 'appConfig', 'shared'), record, { merge: true });
+        sharedConfigExistsRef.current = true;
+        return;
+      }
+      const collectionName = collections[entity];
+      if (!collectionName) throw new Error(`Unknown sync entity: ${entity}`);
+      let payload = record;
+      if (entity === 'fleetDocument' && typeof record.fileName === 'string' && record.fileName) {
+        const attachment = await loadAttachmentFromIndexedDB(record.id);
+        if (attachment) {
+          const path = `fleetAttachments/${record.id}`;
+          await uploadBytes(storageRef(storage, path), attachment, {
+            contentType: typeof record.mimeType === 'string' ? record.mimeType : undefined,
+          });
+          payload = { ...record, attachmentPath: path };
+        } else if (typeof record.attachmentPath !== 'string' || !record.attachmentPath) {
+          throw new Error(`پیوست سند ${record.fileName} در حافظهٔ محلی پیدا نشد.`);
+        }
+      }
+      await setDoc(doc(db, collectionName, record.id), payload);
+      const ids = remoteIdsRef.current.get(collectionName) || new Set<string>();
+      ids.add(record.id);
+      remoteIdsRef.current.set(collectionName, ids);
+      localStorage.setItem(`omk_cloud_ids_${cloudUserId}_${collectionName}`, JSON.stringify(Array.from(ids)));
+    };
 
     for (const item of syncQueue) {
       try {
-        if (item.entity === 'asset') {
-          const assetData = item.data as MachineryAsset;
-          if (item.actionType === 'delete') {
-            await deleteDoc(doc(db, 'assets', (item.data as { id: string }).id));
-          } else {
-            const assetToSave = assets.find((a) => a.id === assetData.id) || assetData;
-            await setDoc(doc(db, 'assets', assetToSave.id), assetToSave, { merge: true });
+        const id = getSyncActionId(item);
+        const collectionName = collections[item.entity];
+        if (item.actionType === 'delete') {
+          if (!id || !collectionName) throw new Error(`شناسهٔ حذف برای ${item.entity} معتبر نیست.`);
+          await deleteDoc(doc(db, collectionName, id));
+          if (item.entity === 'fleetDocument') {
+            try {
+              await deleteObject(storageRef(storage, `fleetAttachments/${id}`));
+            } catch (error) {
+              if (!(error instanceof Error) || !error.message.includes('object-not-found')) throw error;
+            }
           }
-        } else if (item.entity === 'workOrder') {
-          const woData = item.data as WorkOrder;
-          if (item.actionType === 'delete') {
-            await deleteDoc(doc(db, 'workOrders', (item.data as { id: string }).id));
-          } else {
-            const woToSave = workOrders.find((w) => w.id === woData.id) || woData;
-            await setDoc(doc(db, 'workOrders', woToSave.id), woToSave, { merge: true });
-          }
-        } else if (item.entity === 'sparePart') {
-          const spData = item.data as SparePart;
-          if (item.actionType === 'delete') {
-            await deleteDoc(doc(db, 'spareParts', (item.data as { id: string }).id));
-          } else {
-            const spToSave = spareParts.find((s) => s.id === spData.id) || spData;
-            await setDoc(doc(db, 'spareParts', spToSave.id), spToSave, { merge: true });
-          }
-        } else if (item.entity === 'preventiveTask') {
-          const ptData = item.data as PreventiveTask;
-          if (item.actionType === 'delete') {
-            await deleteDoc(doc(db, 'preventiveTasks', (item.data as { id: string }).id));
-          } else {
-            const ptToSave = preventiveTasks.find((p) => p.id === ptData.id) || ptData;
-            await setDoc(doc(db, 'preventiveTasks', ptToSave.id), ptToSave, { merge: true });
-          }
-        } else if (item.entity === 'incident') {
-          const incData = item.data as IncidentReport;
-          if (item.actionType === 'delete') {
-            await deleteDoc(doc(db, 'incidents', (item.data as { id: string }).id));
-          } else {
-            const incToSave = incidents.find((i) => i.id === incData.id) || incData;
-            await setDoc(doc(db, 'incidents', incToSave.id), incToSave, { merge: true });
-          }
-        }
-        // Local-first entities (fuelRecord, dailyLog, sitePMPlan, attendance, leaveRequest)
-        // are already persisted in localStorage + IndexedDB and marked synced
-        syncedCount++;
-      } catch (itemErr) {
-        const msg = itemErr instanceof Error ? itemErr.message : String(itemErr);
-        if (msg.includes('offline') || msg.includes('unavailable') || msg.includes('network')) {
-          failedItems.push(item);
+          const ids = remoteIdsRef.current.get(collectionName) || new Set<string>();
+          ids.delete(id);
+          remoteIdsRef.current.set(collectionName, ids);
+          localStorage.setItem(`omk_cloud_ids_${cloudUserId}_${collectionName}`, JSON.stringify(Array.from(ids)));
+        } else if (item.entity === 'settings') {
+          await setDoc(doc(db, 'appConfig', 'shared'), item.data as Record<string, unknown>, { merge: true });
         } else {
-          // Non-network rule notice: keep local state authoritative without blocking queue
-          console.warn('Sync item notice:', itemErr);
-          syncedCount++;
+          if (!collectionName || !id) throw new Error(`شناسهٔ همگام‌سازی برای ${item.entity} معتبر نیست.`);
+          const current = entityRecords[item.entity]?.find((record) => record.id === id);
+          const queuedRecord = item.actionType === 'create' &&
+            item.data && typeof item.data === 'object' && 'id' in item.data
+              ? item.data as { id: string } & Record<string, unknown>
+              : undefined;
+          const record = current || queuedRecord;
+          if (!record) throw new Error(`نسخهٔ کامل رکورد ${id} برای همگام‌سازی پیدا نشد.`);
+          await writeRecord(item.entity, record as { id: string } & Record<string, unknown>);
         }
+        syncedCount++;
+        processedActionIds.add(item.id);
+      } catch (itemErr) {
+        console.warn(`Sync failed; keeping "${item.description}" in the local queue.`, itemErr);
+        failedItems.push(item);
       }
     }
 
-    setSyncQueue(failedItems);
-    const nowStr = new Date().toLocaleTimeString('fa-IR') + ' - ' + new Date().toLocaleDateString('fa-IR');
-    setLastSyncTime(nowStr);
-    localStorage.setItem('aranet_last_sync_time', nowStr);
-    setIsSyncing(false);
+    setSyncQueue((current) => current.filter((item) => !processedActionIds.has(item.id)));
+    for (const item of failedItems) {
+      setSyncError(`همگام‌سازی ناموفق: ${item.description}`);
+    }
 
-    return { success: failedItems.length === 0, syncedCount };
-  }, [isSyncing, isManualOffline, syncQueue, assets, workOrders, spareParts, preventiveTasks, incidents]);
+    const migrationKey = `omk_cloud_migration_v1_${cloudUserId}`;
+    let migrationFailed = false;
+    if (!localStorage.getItem(migrationKey)) {
+      const migrations: Array<[SyncAction['entity'], string, { id: string }[]]> = [
+        ['asset', 'assets', assets],
+        ['workOrder', 'workOrders', workOrders],
+        ['preventiveTask', 'preventiveTasks', preventiveTasks],
+        ['sparePart', 'spareParts', spareParts],
+        ['incident', 'incidents', incidents],
+        ['sitePMPlan', 'sitePMPlans', sitePMPlans],
+        ['fuelRecord', 'fuelRecords', fuelRecords],
+        ['dailyLog', 'dailyLogs', dailyLogs],
+        ['attendance', 'attendance', attendanceRecords],
+        ['leaveRequest', 'leaveRequests', leaveRequests],
+        ['fleetDocument', 'fleetDocuments', fleetDocuments],
+        ['handover', 'handovers', handovers],
+      ];
+      for (const [entity, collectionName, records] of migrations) {
+        const remoteIds = remoteIdsRef.current.get(collectionName) || new Set<string>();
+        for (const record of records) {
+          if (remoteIds.has(record.id)) continue;
+          try {
+            await writeRecord(
+              entity,
+              record as { id: string } & Record<string, unknown>
+            );
+            syncedCount++;
+          } catch (error) {
+            migrationFailed = true;
+            console.error(`Unable to migrate local ${entity} record ${record.id}:`, error);
+          }
+        }
+      }
+      if (!sharedConfigExistsRef.current) {
+        try {
+          await writeRecord('settings', {
+            id: 'shared',
+            activeWorkshop,
+            activeProject,
+            customWorkshops,
+            customProjects,
+            customJobTitles,
+          });
+        } catch (error) {
+          migrationFailed = true;
+          console.error('Unable to initialize shared application settings:', error);
+        }
+      }
+      if (!migrationFailed && failedItems.length === 0) {
+        localStorage.setItem(migrationKey, '1');
+      } else {
+        setSyncError('مهاجرت داده‌های محلی کامل نشد؛ اتصال و مجوزهای Firestore/Storage را بررسی کنید.');
+      }
+    }
+
+    const syncSucceeded = failedItems.length === 0 && !migrationFailed;
+    if (syncSucceeded) {
+      const nowStr = new Date().toLocaleTimeString('fa-IR') + ' - ' + new Date().toLocaleDateString('fa-IR');
+      setLastSyncTime(nowStr);
+      localStorage.setItem('aranet_last_sync_time', nowStr);
+      setSyncError(null);
+    }
+    return { success: syncSucceeded, syncedCount };
+    } catch (error) {
+      console.error('Unexpected error while synchronizing local data:', error);
+      setSyncError(`خطای پیش‌بینی‌نشده در همگام‌سازی: ${error instanceof Error ? error.message : String(error)}`);
+      return { success: false, syncedCount: 0 };
+    } finally {
+      setIsSyncing(false);
+      syncInProgressRef.current = false;
+    }
+  }, [
+    isSyncing,
+    isManualOffline,
+    syncQueue,
+    cloudSyncReady,
+    cloudUserId,
+    assets,
+    workOrders,
+    spareParts,
+    preventiveTasks,
+    incidents,
+    sitePMPlans,
+    fuelRecords,
+    dailyLogs,
+    attendanceRecords,
+    leaveRequests,
+    fleetDocuments,
+    handovers,
+    activeWorkshop,
+    activeProject,
+    customWorkshops,
+    customProjects,
+    customJobTitles
+  ]);
+
+  useEffect(() => {
+    if (!cloudSyncReady || !isOnline) {
+      lastAutoSyncKeyRef.current = null;
+      return;
+    }
+    if (!auth.currentUser || !cloudUserId) return;
+    const needsMigration = !localStorage.getItem(`omk_cloud_migration_v1_${cloudUserId}`);
+    if (syncQueue.length === 0 && !needsMigration) return;
+    const pendingKey = syncQueue.map((item) => item.id).join('|');
+    const queueKey = `${cloudUserId}:${pendingKey || 'migration'}`;
+    if (lastAutoSyncKeyRef.current === queueKey) return;
+    lastAutoSyncKeyRef.current = queueKey;
+    void triggerSync();
+  }, [cloudSyncReady, isOnline, cloudUserId, syncQueue, triggerSync]);
 
   // Network listener & auto-sync on reconnect
   useEffect(() => {
@@ -762,12 +1450,16 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       });
       if (updatedCount > 0) {
         setAssets(nextAssets);
-        enqueueAction(
-          'asset',
-          'update',
-          `بروزرسانی مشخصات فنی، فیلترها و روغن‌های ${updatedCount} دستگاه ناوگان از کاتالوگ`,
-          { updatedCount, timestamp: todayFa }
-        );
+        nextAssets.forEach((asset) => {
+          if (assets.find((current) => current.id === asset.id) !== asset) {
+            enqueueAction(
+              'asset',
+              'update',
+              `بروزرسانی مشخصات فنی دستگاه ${asset.code} از کاتالوگ`,
+              asset
+            );
+          }
+        });
       }
       return updatedCount;
     },
@@ -798,8 +1490,8 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     workshopLocation: string,
     projectName?: string
   ) => {
-    const cleanWorkshop = workshopLocation.trim();
-    const cleanProject = projectName?.trim();
+    const cleanWorkshop = normalizeWorkshopName(workshopLocation.trim());
+    const cleanProject = projectName ? normalizeProjectName(projectName.trim()) : undefined;
     if (!cleanWorkshop || assetIds.length === 0) return;
 
     const idSet = new Set(assetIds);
@@ -833,16 +1525,16 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
 
   const setActiveSite = (workshop: string, project: string, applyToAssetIds?: string[]) => {
-    const cleanWorkshop = workshop.trim();
-    const cleanProject = project.trim();
+    const cleanWorkshop = normalizeWorkshopName(workshop.trim());
+    const cleanProject = normalizeProjectName(project.trim());
     if (cleanWorkshop) {
-      setActiveWorkshop(cleanWorkshop);
+      setActiveWorkshop(normalizeWorkshopName(cleanWorkshop));
       if (!customWorkshops.includes(cleanWorkshop)) {
         setCustomWorkshops((prev) => [cleanWorkshop, ...prev]);
       }
     }
     if (cleanProject) {
-      setActiveProject(cleanProject);
+      setActiveProject(normalizeProjectName(cleanProject));
       if (!customProjects.includes(cleanProject)) {
         setCustomProjects((prev) => [cleanProject, ...prev]);
       }
@@ -850,6 +1542,39 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (applyToAssetIds && applyToAssetIds.length > 0 && cleanWorkshop) {
       transferAssetsSite(applyToAssetIds, cleanWorkshop, cleanProject || activeProject);
     }
+    enqueueAction('settings', 'update', 'به‌روزرسانی کارگاه و پروژهٔ فعال', {
+      activeWorkshop: cleanWorkshop || activeWorkshop,
+      activeProject: cleanProject || activeProject,
+      customWorkshops: cleanWorkshop && !customWorkshops.includes(cleanWorkshop)
+        ? [cleanWorkshop, ...customWorkshops]
+        : customWorkshops,
+      customProjects: cleanProject && !customProjects.includes(cleanProject)
+        ? [cleanProject, ...customProjects]
+        : customProjects,
+      customJobTitles,
+    });
+  };
+
+  const addCustomJobTitle = (title: string): boolean => {
+    if (
+      !isLocallyAuthenticated ||
+      currentUser?.role !== 'مدیر ارشد نت و نگهداری'
+    ) return false;
+    const cleanTitle = title.trim();
+    if (!cleanTitle || cleanTitle.length > 100) return false;
+    if (customJobTitles.some((item) => item.toLocaleLowerCase() === cleanTitle.toLocaleLowerCase())) {
+      return false;
+    }
+    const next = [cleanTitle, ...customJobTitles];
+    setCustomJobTitles(next);
+    enqueueAction('settings', 'update', `تعریف عنوان شغلی ${cleanTitle}`, {
+      activeWorkshop,
+      activeProject,
+      customWorkshops,
+      customProjects,
+      customJobTitles: next,
+    });
+    return true;
   };
 
   const availableWorkshops = Array.from(
@@ -999,7 +1724,13 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       })
     );
 
-    enqueueAction('sparePart', 'update', `تخصیص ${quantity} عدد ${part.name} به دستور کار ${woId}`, { woId, partId, quantity });
+    enqueueAction('sparePart', 'update', `تخصیص ${quantity} عدد ${part.name} به دستور کار ${woId}`, {
+      id: partId,
+      woId,
+      partId,
+      quantity
+    });
+    enqueueAction('workOrder', 'update', `ثبت قطعه مصرفی در دستور کار ${woId}`, { id: woId });
     return true;
   };
 
@@ -1014,7 +1745,11 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return { ...task, checklist: updatedChecklist };
       })
     );
-    enqueueAction('preventiveTask', 'update', `بروزرسانی آیتم چک‌لیست در تسک ${taskId}`, { taskId, itemId, status });
+    enqueueAction('preventiveTask', 'update', `بروزرسانی آیتم چک‌لیست در تسک ${taskId}`, {
+      id: taskId,
+      itemId,
+      status
+    });
   };
 
   const addPreventiveTask = (taskData: Omit<PreventiveTask, 'id' | 'taskCode'>) => {
@@ -1145,7 +1880,11 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       prev.map((i) => (i.id === incidentId ? { ...i, status: 'converted_to_wo', linkedWorkOrderId: newWo.id } : i))
     );
 
-    enqueueAction('incident', 'update', `تبدیل گزارش خرابی ${inc.reportNumber} به دستور کار اضطراری ${woNumber}`, { incidentId, woNumber });
+    enqueueAction('workOrder', 'create', `صدور دستور کار اضطراری ${woNumber}`, newWo);
+    enqueueAction('incident', 'update', `تبدیل گزارش خرابی ${inc.reportNumber} به دستور کار اضطراری ${woNumber}`, {
+      id: incidentId,
+      woNumber
+    });
   };
 
   // Site PM Plans, Fuel Records, and Daily Logs Actions
@@ -1321,58 +2060,35 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Personnel Attendance & Leave Actions
   const upsertAttendanceRecord: OfflineSyncContextType['upsertAttendanceRecord'] = (recordData) => {
     const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-    setAttendanceRecords((prev) => {
-      const idx = prev.findIndex(
-        (r) => r.personnelId === recordData.personnelId && r.date === recordData.date
-      );
-      if (idx >= 0) {
-        const updated = [...prev];
-        updated[idx] = {
-          ...updated[idx],
-          ...recordData,
-          recordedAt: nowTime
-        };
-        return updated;
-      }
-      const created: AttendanceRecord = {
+    const existing = attendanceRecords.find(
+      (record) => record.personnelId === recordData.personnelId && record.date === recordData.date
+    );
+    const saved: AttendanceRecord = existing
+      ? { ...existing, ...recordData, recordedAt: nowTime }
+      : {
         ...recordData,
         id: `att-${recordData.personnelId}-${recordData.date}-${Date.now().toString(36)}`,
         recordedAt: nowTime
       };
-      return [created, ...prev];
-    });
+    setAttendanceRecords((previous) => [
+      saved,
+      ...previous.filter((record) => record.id !== saved.id),
+    ]);
+    enqueueAction(
+      'attendance',
+      existing ? 'update' : 'create',
+      `ثبت حضور و غیاب ${saved.personnelName} در ${saved.date}`,
+      saved
+    );
   };
 
   const bulkMarkAttendance: OfflineSyncContextType['bulkMarkAttendance'] = (date, records) => {
-    const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-    setAttendanceRecords((prev) => {
-      const next = [...prev];
-      records.forEach((rec) => {
-        const idx = next.findIndex(
-          (r) => r.personnelId === rec.personnelId && r.date === date
-        );
-        if (idx >= 0) {
-          next[idx] = {
-            ...next[idx],
-            ...rec,
-            date,
-            recordedAt: nowTime
-          };
-        } else {
-          next.unshift({
-            ...rec,
-            id: `att-${rec.personnelId}-${date}-${Math.random().toString(36).slice(2, 6)}`,
-            date,
-            recordedAt: nowTime
-          });
-        }
-      });
-      return next;
-    });
+    records.forEach((record) => upsertAttendanceRecord({ ...record, date }));
   };
 
   const deleteAttendanceRecord = (id: string) => {
     setAttendanceRecords((prev) => prev.filter((r) => r.id !== id));
+    enqueueAction('attendance', 'delete', `حذف رکورد حضور و غیاب ${id}`, { id });
   };
 
   const addLeaveRequest: OfflineSyncContextType['addLeaveRequest'] = (reqData) => {
@@ -1385,6 +2101,7 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       createdAt: new Date().toLocaleDateString('fa-IR')
     };
     setLeaveRequests((prev) => [newReq, ...prev]);
+    enqueueAction('leaveRequest', 'create', `ثبت درخواست مرخصی ${newReq.requestNumber}`, newReq);
   };
 
   const updateLeaveRequestStatus: OfflineSyncContextType['updateLeaveRequestStatus'] = (
@@ -1393,17 +2110,16 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
     approvedBy
   ) => {
     const target = leaveRequests.find((l) => l.id === id);
+    if (!target) return;
+    const updatedRequest: LeaveRequest = {
+      ...target,
+      status,
+      approvedBy: approvedBy || target.approvedBy || 'مدیریت نت OMK'
+    };
     setLeaveRequests((prev) =>
-      prev.map((l) =>
-        l.id === id
-          ? {
-              ...l,
-              status,
-              approvedBy: approvedBy || l.approvedBy || 'مدیریت نت OMK'
-            }
-          : l
-      )
+      prev.map((leave) => (leave.id === id ? updatedRequest : leave))
     );
+    enqueueAction('leaveRequest', 'update', `به‌روزرسانی وضعیت مرخصی ${target.requestNumber}`, updatedRequest);
 
     if (target && status === 'approved') {
       const dates = enumerateISODates(target.startDate, target.endDate);
@@ -1413,55 +2129,61 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
           : target.leaveType === 'mission'
           ? 'mission'
           : 'leave';
-      const nowTime = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
-      setAttendanceRecords((prev) => {
-        const next = [...prev];
-        dates.forEach((d) => {
-          const idx = next.findIndex((r) => r.personnelId === target.personnelId && r.date === d);
-          const payload: Omit<AttendanceRecord, 'id'> = {
-            personnelId: target.personnelId,
-            personnelName: target.personnelName,
-            personnelCode: target.personnelCode,
-            role: target.role,
-            workshopLocation: target.workshopLocation,
-            date: d,
-            status: attStatus,
-            leaveType: target.leaveType,
-            note: `ثبت خودکار از ${target.requestNumber}: ${target.reason}`,
-            recordedAt: nowTime
-          };
-          if (idx >= 0) {
-            next[idx] = { ...next[idx], ...payload };
-          } else {
-            next.unshift({
-              ...payload,
-              id: `att-lv-${target.personnelId}-${d}-${Math.random().toString(36).slice(2, 5)}`
-            });
-          }
+      dates.forEach((date) => {
+        upsertAttendanceRecord({
+          personnelId: target.personnelId,
+          personnelName: target.personnelName,
+          personnelCode: target.personnelCode,
+          role: target.role,
+          workshopLocation: target.workshopLocation,
+          date,
+          status: attStatus,
+          leaveType: target.leaveType,
+          note: `ثبت خودکار از ${target.requestNumber}: ${target.reason}`,
         });
-        return next;
       });
     }
   };
 
   const deleteLeaveRequest = (id: string) => {
+    const target = leaveRequests.find((leave) => leave.id === id);
     setLeaveRequests((prev) => prev.filter((l) => l.id !== id));
+    enqueueAction('leaveRequest', 'delete', `حذف درخواست مرخصی ${target?.requestNumber || id}`, { id });
   };
 
-  // Import / Export JSON Backup
-  const exportDatabaseJSON = () => {
+  const addFleetDocument = (record: FleetDocumentRecord) => {
+    setFleetDocuments((previous) => [record, ...previous.filter((item) => item.id !== record.id)]);
+    enqueueAction('fleetDocument', 'create', `ثبت سند ناوگان: ${record.title}`, record);
+  };
+
+  const deleteFleetDocument = (id: string) => {
+    const record = fleetDocuments.find((item) => item.id === id);
+    setFleetDocuments((previous) => previous.filter((item) => item.id !== id));
+    enqueueAction('fleetDocument', 'delete', `حذف سند ناوگان ${record?.title || id}`, { id });
+  };
+
+  const addHandover = (record: DriverHandoverRecord) => {
+    setHandovers((previous) => [record, ...previous.filter((item) => item.id !== record.id)]);
+    enqueueAction('handover', 'create', `ثبت تحویل دستگاه ${record.assetCode} به ${record.toDriver}`, record);
+  };
+
+  const createLocalSyncSnapshot = useCallback(async () => {
     let savedUsers = initialUsers;
     try {
-      const u = localStorage.getItem('aranet_cmms_users');
-      if (u) savedUsers = JSON.parse(u);
-    } catch {
-      // Fallback
+      const saved = localStorage.getItem('aranet_cmms_users');
+      if (saved) savedUsers = JSON.parse(saved) as typeof savedUsers;
+    } catch (error) {
+      console.error('Unable to read saved users for local sync:', error);
     }
-    const data = {
-      version: '2.2',
+    const snapshot = {
+      version: '3.0',
+      deviceId: getLocalSyncDeviceId(),
       exportedAt: new Date().toISOString(),
       activeWorkshop,
       activeProject,
+      customWorkshops,
+      customProjects,
+      customJobTitles,
       users: savedUsers,
       assets,
       workOrders,
@@ -1473,42 +2195,385 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
       dailyLogs,
       attendanceRecords,
       leaveRequests,
-      syncQueue
+      fleetDocuments,
+      handovers,
+      syncQueue,
+      tombstones: localSyncTombstones,
+      attachments: await exportAttachmentsFromIndexedDB(),
     };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    return JSON.stringify(snapshot);
+  }, [
+    activeWorkshop,
+    activeProject,
+    customWorkshops,
+    customProjects,
+    customJobTitles,
+    assets,
+    workOrders,
+    preventiveTasks,
+    sitePMPlans,
+    spareParts,
+    incidents,
+    fuelRecords,
+    dailyLogs,
+    attendanceRecords,
+    leaveRequests,
+    fleetDocuments,
+    handovers,
+    syncQueue,
+    localSyncTombstones,
+  ]);
+
+  const exportDatabaseJSON = async () => {
+    const json = await createLocalSyncSnapshot();
+    const blob = new Blob([JSON.stringify(JSON.parse(json), null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `OMK-CMMS-Backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const importDatabaseJSON = (jsonString: string): boolean => {
+  const importDatabaseJSON = async (jsonString: string): Promise<boolean> => {
     try {
-      const data = JSON.parse(jsonString);
-      if (data.activeWorkshop) setActiveWorkshop(data.activeWorkshop);
-      if (data.activeProject) setActiveProject(data.activeProject);
-      if (data.users) {
+      const parsed: unknown = JSON.parse(jsonString);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Backup payload is invalid');
+      const data = parsed as Record<string, unknown>;
+      if (typeof data.activeWorkshop === 'string') {
+        setActiveWorkshop(normalizeWorkshopName(data.activeWorkshop));
+      }
+      if (typeof data.activeProject === 'string') {
+        setActiveProject(normalizeProjectName(data.activeProject));
+      }
+      if (Array.isArray(data.customWorkshops)) {
+        setCustomWorkshops(
+          normalizeNameList(data.customWorkshops, [DEFAULT_WORKSHOP], normalizeWorkshopName)
+        );
+      }
+      if (Array.isArray(data.customProjects)) {
+        setCustomProjects(
+          normalizeNameList(data.customProjects, [DEFAULT_PROJECT], normalizeProjectName)
+        );
+      }
+      if (Array.isArray(data.customJobTitles)) setCustomJobTitles(data.customJobTitles as string[]);
+      if (Array.isArray(data.users)) {
         localStorage.setItem('aranet_cmms_users', JSON.stringify(data.users));
         window.dispatchEvent(new CustomEvent('omk:users-imported', { detail: data.users }));
       }
-      if (data.assets) setAssets(data.assets);
-      if (data.workOrders) setWorkOrders(data.workOrders);
-      if (data.preventiveTasks) setPreventiveTasks(data.preventiveTasks);
-      if (data.sitePMPlans) setSitePMPlans(data.sitePMPlans);
-      if (data.spareParts) setSpareParts(data.spareParts);
-      if (data.incidents) setIncidents(data.incidents);
-      if (data.fuelRecords) setFuelRecords(data.fuelRecords);
-      if (data.dailyLogs) setDailyLogs(data.dailyLogs);
-      if (data.attendanceRecords) setAttendanceRecords(data.attendanceRecords);
-      if (data.leaveRequests) setLeaveRequests(data.leaveRequests);
+      if (Array.isArray(data.assets)) {
+        setAssets((data.assets as MachineryAsset[]).map(normalizeSiteAsset));
+      }
+      if (Array.isArray(data.workOrders)) setWorkOrders(data.workOrders as WorkOrder[]);
+      if (Array.isArray(data.preventiveTasks)) setPreventiveTasks(data.preventiveTasks as PreventiveTask[]);
+      if (Array.isArray(data.sitePMPlans)) setSitePMPlans(data.sitePMPlans as SiteServicePlan[]);
+      if (Array.isArray(data.spareParts)) setSpareParts(data.spareParts as SparePart[]);
+      if (Array.isArray(data.incidents)) {
+        setIncidents((data.incidents as IncidentReport[]).map(normalizeSiteRecord));
+      }
+      if (Array.isArray(data.fuelRecords)) setFuelRecords(data.fuelRecords as FuelRecord[]);
+      if (Array.isArray(data.dailyLogs)) {
+        setDailyLogs((data.dailyLogs as DailyMeterLog[]).map(normalizeSiteRecord));
+      }
+      if (Array.isArray(data.attendanceRecords)) {
+        setAttendanceRecords((data.attendanceRecords as AttendanceRecord[]).map(normalizeSiteRecord));
+      }
+      if (Array.isArray(data.leaveRequests)) {
+        setLeaveRequests((data.leaveRequests as LeaveRequest[]).map(normalizeSiteRecord));
+      }
+      if (Array.isArray(data.fleetDocuments)) setFleetDocuments(data.fleetDocuments as FleetDocumentRecord[]);
+      if (Array.isArray(data.handovers)) {
+        setHandovers((data.handovers as DriverHandoverRecord[]).map(normalizeSiteRecord));
+      }
+      if (Array.isArray(data.syncQueue)) setSyncQueue(data.syncQueue as SyncAction[]);
+      if (Array.isArray(data.tombstones)) setLocalSyncTombstones(data.tombstones as LocalSyncTombstone[]);
+      if (Array.isArray(data.attachments)) {
+        await importAttachmentsToIndexedDB(data.attachments as AttachmentArchiveItem[]);
+      }
       return true;
-    } catch (e) {
-      console.error('Import failed', e);
+    } catch (error) {
+      console.error('Import failed:', error);
       return false;
     }
   };
+
+  const mergeDatabaseJSON = async (
+    jsonString: string
+  ): Promise<{ success: boolean; conflictCount: number; error?: string }> => {
+    try {
+      const parsed: unknown = JSON.parse(jsonString);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Backup payload is invalid');
+      const data = parsed as Record<string, unknown>;
+      const sourceId = typeof data.deviceId === 'string' ? data.deviceId : 'flash-drive';
+      let conflictCount = 0;
+      const mergeList = <T,>(
+        current: T[],
+        incoming: unknown
+      ): T[] => {
+        const merged = mergeRecordLists(current, incoming, sourceId);
+        conflictCount += merged.conflictCount;
+        return merged.records as T[];
+      };
+
+      const mergedTombstones = [
+        ...localSyncTombstones,
+        ...(Array.isArray(data.tombstones) ? data.tombstones as LocalSyncTombstone[] : []),
+      ].reduce<LocalSyncTombstone[]>((all, tombstone) => {
+        if (
+          !tombstone ||
+          typeof tombstone.entity !== 'string' ||
+          typeof tombstone.id !== 'string' ||
+          typeof tombstone.timestamp !== 'string'
+        ) return all;
+        const index = all.findIndex((item) => item.entity === tombstone.entity && item.id === tombstone.id);
+        if (index >= 0) all[index] = tombstone;
+        else all.push(tombstone);
+        return all;
+      }, []);
+      const deleted = new Set(mergedTombstones.map((item) => `${item.entity}:${item.id}`));
+      const mergeAndApplyDeletes = <T extends { id: string }>(
+        current: T[],
+        incoming: unknown,
+        entity: SyncAction['entity']
+      ): T[] =>
+        mergeList<T>(current, incoming).filter(
+          (item) => !deleted.has(`${entity}:${item.id}`)
+        );
+
+      let existingUsers = initialUsers;
+      try {
+        const saved = localStorage.getItem('aranet_cmms_users');
+        if (saved) existingUsers = JSON.parse(saved) as typeof initialUsers;
+      } catch (error) {
+        console.error('Unable to read local personnel records for merging:', error);
+      }
+      const mergedUsers = mergeAndApplyDeletes(existingUsers, data.users, 'user');
+      const mergedAssets = mergeAndApplyDeletes(assets, data.assets, 'asset').map(normalizeSiteAsset);
+      const mergedWorkOrders = mergeAndApplyDeletes(workOrders, data.workOrders, 'workOrder');
+      const mergedPreventive = mergeAndApplyDeletes(preventiveTasks, data.preventiveTasks, 'preventiveTask');
+      const mergedSitePM = mergeAndApplyDeletes(sitePMPlans, data.sitePMPlans, 'sitePMPlan');
+      const mergedSpareParts = mergeAndApplyDeletes(spareParts, data.spareParts, 'sparePart');
+      const mergedIncidents = mergeAndApplyDeletes(incidents, data.incidents, 'incident');
+      const mergedFuel = mergeAndApplyDeletes(fuelRecords, data.fuelRecords, 'fuelRecord');
+      const mergedLogs = mergeAndApplyDeletes(dailyLogs, data.dailyLogs, 'dailyLog');
+      const mergedAttendance = mergeAndApplyDeletes(attendanceRecords, data.attendanceRecords, 'attendance');
+      const mergedLeaves = mergeAndApplyDeletes(leaveRequests, data.leaveRequests, 'leaveRequest');
+      const mergedFleetDocs = mergeAndApplyDeletes(fleetDocuments, data.fleetDocuments, 'fleetDocument');
+      const mergedHandovers = mergeAndApplyDeletes(handovers, data.handovers, 'handover');
+
+      localStorage.setItem('aranet_cmms_users', JSON.stringify(mergedUsers));
+      window.dispatchEvent(new CustomEvent('omk:users-imported', { detail: mergedUsers }));
+      setAssets(mergedAssets);
+      setWorkOrders(mergedWorkOrders);
+      setPreventiveTasks(mergedPreventive);
+      setSitePMPlans(mergedSitePM);
+      setSpareParts(mergedSpareParts);
+      setIncidents(mergedIncidents.map(normalizeSiteRecord));
+      setFuelRecords(mergedFuel);
+      setDailyLogs(mergedLogs.map(normalizeSiteRecord));
+      setAttendanceRecords(mergedAttendance.map(normalizeSiteRecord));
+      setLeaveRequests(mergedLeaves.map(normalizeSiteRecord));
+      setFleetDocuments(mergedFleetDocs);
+      setHandovers(mergedHandovers.map(normalizeSiteRecord));
+      setLocalSyncTombstones(mergedTombstones);
+      if (typeof data.activeWorkshop === 'string') {
+        setActiveWorkshop(normalizeWorkshopName(data.activeWorkshop));
+      }
+      if (typeof data.activeProject === 'string') {
+        setActiveProject(normalizeProjectName(data.activeProject));
+      }
+
+      const unionStrings = (current: string[], incoming: unknown): string[] =>
+        Array.from(new Set([
+          ...current,
+          ...(Array.isArray(incoming)
+            ? incoming.filter((item): item is string => typeof item === 'string')
+            : []),
+        ]));
+      setCustomWorkshops(
+        normalizeNameList(
+          unionStrings(customWorkshops, data.customWorkshops),
+          [DEFAULT_WORKSHOP],
+          normalizeWorkshopName
+        )
+      );
+      setCustomProjects(
+        normalizeNameList(
+          unionStrings(customProjects, data.customProjects),
+          [DEFAULT_PROJECT],
+          normalizeProjectName
+        )
+      );
+      setCustomJobTitles(unionStrings(customJobTitles, data.customJobTitles));
+      const incomingQueue = Array.isArray(data.syncQueue) ? data.syncQueue as SyncAction[] : [];
+      setSyncQueue((current) => Array.from(
+        new Map([...current, ...incomingQueue].map((item) => [item.id, item])).values()
+      ));
+
+      if (Array.isArray(data.attachments)) {
+        const localAttachments = await exportAttachmentsFromIndexedDB();
+        const mergedAttachments = mergeAttachmentArchives(
+          localAttachments,
+          data.attachments as AttachmentArchiveItem[],
+          sourceId
+        );
+        conflictCount += mergedAttachments.conflictCount;
+        await importAttachmentsToIndexedDB(mergedAttachments.attachments);
+      }
+      return { success: true, conflictCount };
+    } catch (error) {
+      console.error('Local data merge failed:', error);
+      return {
+        success: false,
+        conflictCount: 0,
+        error: error instanceof Error ? error.message : 'ادغام اطلاعات ناموفق بود.',
+      };
+    }
+  };
+
+  const applyLocalSyncSnapshot = (jsonString: string) => importDatabaseJSON(jsonString);
+
+  const configureLocalPeer = async (baseUrl: string, pairingKey: string) => {
+    const config = { baseUrl: baseUrl.trim().replace(/\/+$/g, ''), pairingKey: pairingKey.trim() };
+    if (!/^[A-Za-z0-9_-]{43}$/.test(config.pairingKey)) {
+      return { success: false, error: 'کد جفت‌سازی باید کلید ۴۳ نویسه‌ای نمایش‌داده‌شده در Windows باشد.' };
+    }
+    try {
+      await testLocalSyncHost(config.baseUrl);
+      localStorage.setItem(LOCAL_PEER_CONFIG_KEY, JSON.stringify(config));
+      setLocalPeerConfig(config);
+      setLocalPeerSyncStatus({
+        isSyncing: false,
+        lastSuccess: null,
+        error: null,
+        conflictCount: 0,
+      });
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'اتصال به میزبان محلی ناموفق بود.',
+      };
+    }
+  };
+
+  const clearLocalPeer = () => {
+    localStorage.removeItem(LOCAL_PEER_CONFIG_KEY);
+    setLocalPeerConfig(null);
+    setLocalPeerSyncStatus({
+      isSyncing: false,
+      lastSuccess: null,
+      error: null,
+      conflictCount: 0,
+    });
+  };
+
+  const synchronizeLocalPeer = async () => {
+    if (!isLocallyAuthenticated) {
+      return { success: false, error: 'برای همگام‌سازی محلی ابتدا با PIN وارد شوید.' };
+    }
+    if (!localPeerConfig) {
+      return { success: false, error: 'میزبان Windows هنوز تنظیم نشده است.' };
+    }
+    if (Capacitor.getPlatform() !== 'android') {
+      return { success: false, error: 'همگام‌سازی به‌عنوان کارخواه فقط در برنامهٔ Android فعال است.' };
+    }
+    if (localPeerSyncInProgressRef.current) {
+      return { success: false, error: 'همگام‌سازی محلی دیگری در حال اجراست.' };
+    }
+
+    localPeerSyncInProgressRef.current = true;
+    setLocalPeerSyncStatus((previous) => ({ ...previous, isSyncing: true, error: null }));
+    try {
+      const localSnapshot = await createLocalSyncSnapshot();
+      const hostSnapshot = await synchronizeWithLocalHost(
+        localPeerConfig.baseUrl,
+        localPeerConfig.pairingKey,
+        localSnapshot
+      );
+      if (!(await applyLocalSyncSnapshot(hostSnapshot))) {
+        throw new Error('دادهٔ دریافت‌شده از میزبان قابل ذخیره‌سازی نبود.');
+      }
+      const lastSuccess = new Date().toISOString();
+      const parsedHostSnapshot = JSON.parse(hostSnapshot) as { syncConflictCount?: unknown };
+      const conflictCount =
+        typeof parsedHostSnapshot.syncConflictCount === 'number'
+          ? parsedHostSnapshot.syncConflictCount
+          : 0;
+      setLocalPeerSyncStatus({ isSyncing: false, lastSuccess, error: null, conflictCount });
+      return { success: true };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'همگام‌سازی محلی ناموفق بود.';
+      setLocalPeerSyncStatus((previous) => ({ ...previous, isSyncing: false, error: message }));
+      return { success: false, error: message };
+    } finally {
+      localPeerSyncInProgressRef.current = false;
+    }
+  };
+
+  const localPeerSyncRunnerRef = useRef(synchronizeLocalPeer);
+  localPeerSyncRunnerRef.current = synchronizeLocalPeer;
+
+  useEffect(() => {
+    if (
+      Capacitor.getPlatform() !== 'android' ||
+      !localPeerConfig ||
+      !isLocallyAuthenticated
+    ) return;
+
+    void localPeerSyncRunnerRef.current();
+    const interval = window.setInterval(
+      () => void localPeerSyncRunnerRef.current(),
+      20_000
+    );
+    return () => window.clearInterval(interval);
+  }, [localPeerConfig, isLocallyAuthenticated]);
+
+  useEffect(() => {
+    if (!window.electronAPI) return;
+    const unsubscribe = window.electronAPI.onLocalSyncSnapshot((snapshot) => {
+      void applyLocalSyncSnapshot(snapshot).then((success) => {
+        if (!success) {
+          setSyncError('دریافت داده از همگام‌سازی محلی Windows ناموفق بود.');
+        }
+      });
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!window.electronAPI || !isLocallyAuthenticated) return;
+    let active = true;
+    void createLocalSyncSnapshot()
+      .then((snapshot) => {
+        if (active) return window.electronAPI?.updateLocalSyncSnapshot(snapshot);
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to publish the Windows local sync snapshot:', error);
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    isLocallyAuthenticated,
+    createLocalSyncSnapshot,
+  ]);
+
+  useEffect(() => {
+    if (!window.electronAPI || !isLocallyAuthenticated) return;
+    const publishUsers = () => {
+      void createLocalSyncSnapshot()
+        .then((snapshot) => window.electronAPI?.updateLocalSyncSnapshot(snapshot))
+        .catch((error: unknown) => {
+          console.error('Unable to publish local personnel changes:', error);
+        });
+    };
+    window.addEventListener('omk:local-users-changed', publishUsers);
+    return () => window.removeEventListener('omk:local-users-changed', publishUsers);
+  }, [isLocallyAuthenticated, createLocalSyncSnapshot]);
 
   const resetToDefaultData = () => {
     setAssets(initialAssets);
@@ -1548,6 +2613,8 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         isSyncing,
         lastSyncTime,
         syncQueue,
+        cloudSyncReady,
+        syncError,
         assets,
         workOrders,
         preventiveTasks,
@@ -1558,6 +2625,8 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dailyLogs,
         attendanceRecords,
         leaveRequests,
+        fleetDocuments,
+        handovers,
         addAsset,
         updateAsset,
         deleteAsset,
@@ -1568,6 +2637,8 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         activeProject,
         availableWorkshops,
         availableProjects,
+        customJobTitles,
+        addCustomJobTitle,
         setActiveSite,
         addWorkOrder,
         updateWorkOrder,
@@ -1595,6 +2666,9 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         addLeaveRequest,
         updateLeaveRequestStatus,
         deleteLeaveRequest,
+        addFleetDocument,
+        deleteFleetDocument,
+        addHandover,
         updateSparePartStock,
         addSparePart,
         updateSparePart,
@@ -1607,6 +2681,14 @@ export const OfflineSyncProvider: React.FC<{ children: React.ReactNode }> = ({ c
         clearSyncQueue,
         exportDatabaseJSON,
         importDatabaseJSON,
+        mergeDatabaseJSON,
+        createLocalSyncSnapshot,
+        applyLocalSyncSnapshot,
+        localPeerConfig,
+        localPeerSyncStatus,
+        configureLocalPeer,
+        clearLocalPeer,
+        synchronizeLocalPeer,
         resetToDefaultData
       }}
     >

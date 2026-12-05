@@ -1,13 +1,16 @@
 import { MachineryAsset, WorkOrder, PreventiveTask, SparePart, IncidentReport, User } from '../types';
 import { earthmovingCatalog } from './earthmovingDatabase';
 import { siteFleetMachines } from './siteFleetData';
+import { DEFAULT_WORKSHOP } from '../constants/site';
+import workbookFleetRegistry from './workbookFleetRegistry.json';
+import workbookServiceTemplates from './workbookServiceTemplates.json';
 import avatarFleetDirector from '../assets/images/avatar_fleet_director_1795008761098.jpg';
 import avatarMechSupervisor from '../assets/images/avatar_mech_supervisor_1795008762521.jpg';
 import avatarElecSupervisor from '../assets/images/avatar_elec_supervisor_1795008762856.jpg';
 import avatarEngineerLead from '../assets/images/avatar_engineer_lead_1795008758294.jpg';
 import avatarTechMech from '../assets/images/avatar_tech_mech_1795008758693.jpg';
 
-export const initialUsers: User[] = [
+const initialStaff: User[] = [
   {
     id: 'u-1',
     personnelCode: 'OMK-101',
@@ -17,7 +20,7 @@ export const initialUsers: User[] = [
     role: 'مدیر ارشد نت و نگهداری',
     company: 'صنایع ماشین‌آلات صنعتی OMK',
     department: 'اداره نگهداری و تعمیرات (CMMS)',
-    workshopLocation: 'کارگاه عملیاتی چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
     shift: 'morning',
     employmentStatus: 'active',
     leaveBalanceDays: 24,
@@ -34,7 +37,7 @@ export const initialUsers: User[] = [
     role: 'سرپرست فنی مکانیک',
     company: 'صنایع ماشین‌آلات صنعتی OMK',
     department: 'کارگاه مکانیک سنگین',
-    workshopLocation: 'کارگاه عملیاتی چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
     shift: 'morning',
     employmentStatus: 'active',
     leaveBalanceDays: 21,
@@ -51,7 +54,7 @@ export const initialUsers: User[] = [
     role: 'سرپرست برق و کنترل',
     company: 'صنایع ماشین‌آلات صنعتی OMK',
     department: 'الکترونیک و اتوماسیون صنعتی',
-    workshopLocation: 'کارگاه بندر شهید بهشتی چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
     shift: 'morning',
     employmentStatus: 'active',
     leaveBalanceDays: 26,
@@ -68,7 +71,7 @@ export const initialUsers: User[] = [
     role: 'تکنسین فنی نت',
     company: 'صنایع ماشین‌آلات صنعتی OMK',
     department: 'سرویس و روانکاری سیار',
-    workshopLocation: 'کارگاه عملیاتی چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
     shift: 'rotation',
     employmentStatus: 'active',
     leaveBalanceDays: 19,
@@ -85,7 +88,7 @@ export const initialUsers: User[] = [
     role: 'راننده ماشین‌آلات سنگین',
     company: 'صنایع ماشین‌آلات صنعتی OMK',
     department: 'بهره‌برداری ناوگان راهسازی',
-    workshopLocation: 'کارگاه عملیاتی چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
     shift: 'morning',
     employmentStatus: 'active',
     leaveBalanceDays: 22,
@@ -95,7 +98,54 @@ export const initialUsers: User[] = [
   }
 ];
 
-export const initialAssets: MachineryAsset[] = [...siteFleetMachines];
+const seededDriverNames = Array.from(
+  new Set(siteFleetMachines.map((asset) => asset.driverName?.trim()).filter(Boolean))
+).filter((name) => {
+  const isPlaceholder = /^(راننده شیفت|اپراتور شیفت)(\s|$)/.test(name || '');
+  const matchingSeededDriver = initialStaff.some(
+    (person) =>
+      person.role === 'راننده ماشین‌آلات سنگین' &&
+      person.fullName.split(/\s+/).pop() === name
+  );
+  return Boolean(name) && !isPlaceholder && !matchingSeededDriver;
+});
+
+const seededDrivers: User[] = seededDriverNames.map((name, index) => {
+  const personnelCode = `DRV-${String(index + 201).padStart(3, '0')}`;
+  return {
+    id: `driver-seed-${index + 1}`,
+    personnelCode,
+    fullName: name || '',
+    email: `${personnelCode.toLowerCase()}@local.omk`,
+    phone:
+      siteFleetMachines.find((asset) => asset.driverName?.trim() === name)?.driverPhone || '',
+    role: 'راننده ماشین‌آلات سنگین',
+    company: 'صنایع ماشین‌آلات صنعتی OMK',
+    department: 'واحد بهره‌برداری ماشین‌آلات',
+    workshopLocation: DEFAULT_WORKSHOP,
+    shift: 'rotation',
+    employmentStatus: 'active',
+    leaveBalanceDays: 26,
+    avatarUrl: avatarTechMech,
+    provider: 'email',
+    createdAt: new Date().toLocaleDateString('fa-IR'),
+  };
+});
+
+export const initialUsers: User[] = [...initialStaff, ...seededDrivers];
+
+export const initialAssets: MachineryAsset[] = siteFleetMachines.map((asset) => {
+  const directWorkbookRecord = workbookFleetRegistry.find((record) => record.code === asset.code);
+  const modelMatches = workbookFleetRegistry.filter((record) =>
+    asset.model && record.model.trim().toLocaleLowerCase() === asset.model.trim().toLocaleLowerCase()
+  );
+  const workbookRecord = directWorkbookRecord || (modelMatches.length === 1 ? modelMatches[0] : undefined);
+  const serviceTemplate = workbookServiceTemplates.find((template) => template.equipmentCode === asset.code);
+  return {
+    ...asset,
+    plateNumber: asset.plateNumber || workbookRecord?.plateNumber || serviceTemplate?.identifier || undefined
+  };
+});
 
 export const initialWorkOrders: WorkOrder[] = [
   {
@@ -128,7 +178,7 @@ export const initialWorkOrders: WorkOrder[] = [
     assetCode: '11103',
     assetName: 'لودر zl50 (ZL50G)',
     title: 'سرویس دوره‌ای ۲۵۰ ساعته و تعویض روغن و فیلتر موتور',
-    description: 'تعویض روغن موتور دیزلی ۱۵W-40، فیلتر روغن موتور و فیلتر آبگیر گازوئیل کارگاه چابهار.',
+    description: 'تعویض روغن موتور دیزلی ۱۵W-40، فیلتر روغن موتور و فیلتر آبگیر گازوئیل کارگاه میناب.',
     orderType: 'PM',
     priority: 'high',
     status: 'pending',
@@ -181,7 +231,7 @@ export const initialWorkOrders: WorkOrder[] = [
     status: 'completed',
     assignedToName: 'سعید مرادی',
     assignedToRole: 'سرپرست برق و کنترل',
-    reportedBy: 'واحد برق کارگاه چابهار',
+    reportedBy: 'واحد برق کارگاه میناب',
     downtimeMinutes: 60,
     estimatedHours: 2,
     actualHours: 2,
@@ -218,7 +268,7 @@ export const initialPreventiveTasks: PreventiveTask[] = [
   {
     id: 'pm-2',
     taskCode: 'PM-GEN-250',
-    title: 'سرویس ۲۵۰ ساعته دیزل ژنراتور کاترپیلار 400kVA کارگاه چابهار',
+    title: 'سرویس ۲۵۰ ساعته دیزل ژنراتور کاترپیلار 400kVA کارگاه میناب',
     assetId: 'ast-site-12512',
     assetCode: '12512',
     assetName: 'ژنراتورکاترپیلار400 (CAT 400kVA)',
@@ -354,7 +404,7 @@ export const initialSpareParts: SparePart[] = [
     code: 'OIL-15W40-CI4',
     name: 'روغن موتور دیزلی ۱۵W-40 CI-4 (بهران / توتال)',
     category: 'روانکارها و روغن‌های صنعتی',
-    locationRack: 'انبار روغن کارگاه چابهار - بشکه ۱',
+    locationRack: 'انبار روغن کارگاه میناب - بشکه ۱',
     stockQuantity: 420,
     minReorderPoint: 100,
     unitPrice: 185000,
@@ -367,7 +417,7 @@ export const initialSpareParts: SparePart[] = [
     code: 'OIL-HYD-68',
     name: 'روغن هیدرولیک ISO VG 68',
     category: 'روانکارها و روغن‌های صنعتی',
-    locationRack: 'انبار روغن کارگاه چابهار - بشکه ۲',
+    locationRack: 'انبار روغن کارگاه میناب - بشکه ۲',
     stockQuantity: 360,
     minReorderPoint: 80,
     unitPrice: 145000,
@@ -380,7 +430,7 @@ export const initialSpareParts: SparePart[] = [
     code: 'OIL-GEAR-90',
     name: 'واسکازین و روغن دنده ۸۵W-90 / ۱۴۰',
     category: 'روانکارها و روغن‌های صنعتی',
-    locationRack: 'انبار روغن کارگاه چابهار - قفسه ۳',
+    locationRack: 'انبار روغن کارگاه میناب - قفسه ۳',
     stockQuantity: 120,
     minReorderPoint: 40,
     unitPrice: 210000,
@@ -393,7 +443,7 @@ export const initialSpareParts: SparePart[] = [
     code: 'GRS-EP2-HT',
     name: 'گریس نسوز لیتیوم کمپلکس EP-2',
     category: 'روانکارها و روغن‌های صنعتی',
-    locationRack: 'انبار روغن کارگاه چابهار - سطل ۱',
+    locationRack: 'انبار روغن کارگاه میناب - سطل ۱',
     stockQuantity: 65,
     minReorderPoint: 20,
     unitPrice: 320000,
@@ -488,10 +538,10 @@ export const initialIncidents: IncidentReport[] = [
     assetId: 'ast-site-11307',
     assetCode: '11307',
     assetName: 'بیل مکانیکی (DOOSAN 340)',
-    workshop: 'کارگاه و سایت عملیاتی چابهار',
+    workshop: DEFAULT_WORKSHOP,
     operatorName: 'شیخ اسدی',
     priority: 'critical',
-    description: 'نشتی ناگهانی روغن هیدرولیک از اتصال شیلنگ بوم اصلی حین بارگیری در جبهه خاکی کارگاه چابهار.',
+    description: 'نشتی ناگهانی روغن هیدرولیک از اتصال شیلنگ بوم اصلی حین بارگیری در جبهه خاکی کارگاه میناب.',
     isLineStopped: true,
     reportedAt: '1405/08/16 08:15',
     status: 'converted_to_wo',
@@ -503,7 +553,7 @@ export const initialIncidents: IncidentReport[] = [
     assetId: 'ast-site-11202',
     assetCode: '11202',
     assetName: 'گریدر هپکو (HG180D)',
-    workshop: 'کارگاه و سایت عملیاتی چابهار',
+    workshop: DEFAULT_WORKSHOP,
     operatorName: 'یادگاری',
     priority: 'high',
     description: 'افت کشش موتور زیر بار سنگین تسطیح و نیاز به بررسی فوری فیلترهای گازوئیل و هواکش.',

@@ -83,7 +83,7 @@ export const SiteSwitcherModal: React.FC<SiteSwitcherModalProps> = ({ isOpen, on
               required
               value={workshop}
               onChange={(e) => setWorkshop(e.target.value)}
-              placeholder="مثال: کارگاه عملیاتی چابهار"
+              placeholder="مثال: کارگاه عملیاتی میناب"
               className="w-full px-3 py-2.5 form-input-persian"
             />
             <div className="flex flex-wrap gap-1.5 pt-1">
@@ -115,7 +115,7 @@ export const SiteSwitcherModal: React.FC<SiteSwitcherModalProps> = ({ isOpen, on
               required
               value={project}
               onChange={(e) => setProject(e.target.value)}
-              placeholder="مثال: پروژه راهسازی و زیرساخت چابهار"
+              placeholder="مثال: احداث مجتمع آموزشی شجره طیبه میناب"
               className="w-full px-3 py-2.5 form-input-persian"
             />
             <div className="flex flex-wrap gap-1.5 pt-1">
