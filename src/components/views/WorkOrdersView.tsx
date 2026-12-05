@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Search,
@@ -1280,7 +1281,8 @@ export const WorkOrdersView: React.FC = () => {
 
       {/* Edit Work Order Modal */}
       {editingOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+        createPortal(
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-3 pb-2 border-b border-slate-800">
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
@@ -1412,7 +1414,9 @@ export const WorkOrdersView: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
+        )
       )}
 
       {/* Delete Work Order Confirmation Modal */}

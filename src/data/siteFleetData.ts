@@ -1,6 +1,7 @@
 // OMK.CMMS - Data from Site Workbook & ClickUp CMMS (39 Machines, 96 PM Plans, 101 Fuel Records)
 import { MachineryAsset, MachineType } from '../types';
 import { earthmovingCatalog, queryOnlineMachineSpecs } from './earthmovingDatabase';
+import { DEFAULT_PROJECT, DEFAULT_WORKSHOP } from '../constants/site';
 
 export interface SiteFuelRecord {
   equipmentId: string;
@@ -3352,8 +3353,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'لودر LG',
     category: 'ماشین‌آلات بارگیری و راهسازی',
     machineType: 'loader' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'SDLG / XCMG',
     model: 'Wheel loader',
     serialNumber: 'SN-11101',
@@ -3371,7 +3372,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121344131',
     driverLicenseNumber: 'گواهینامه-ویژه-11101',
     serviceSpecs: queryOnlineMachineSpecs('لودر LG')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11103',
@@ -3379,8 +3380,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'لودر zl50 (ZL50G)',
     category: 'ماشین‌آلات بارگیری و راهسازی',
     machineType: 'loader' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'XCMG / Liugong',
     model: 'ZL50G',
     serialNumber: '5072244',
@@ -3398,7 +3399,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121344193',
     driverLicenseNumber: 'گواهینامه-ویژه-11103',
     serviceSpecs: queryOnlineMachineSpecs('ZL50G')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 5072244. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 5072244. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11202',
@@ -3406,8 +3407,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'گریدر هپکو (HG180D)',
     category: 'ماشین‌آلات تسطیح و شیب‌بندی',
     machineType: 'grader' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'HEPCO Iran',
     model: 'HG180D',
     serialNumber: '29056996085-725',
@@ -3425,7 +3426,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121347262',
     driverLicenseNumber: 'گواهینامه-ویژه-11202',
     serviceSpecs: queryOnlineMachineSpecs('HG180D')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 29056996085-725. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 29056996085-725. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11307',
@@ -3433,8 +3434,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'بیل مکانیکی (DOOSAN 340)',
     category: 'ماشین‌آلات راهسازی و خاکی',
     machineType: 'excavator' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Doosan',
     model: 'DOOSAN 340',
     serialNumber: 'DHKCECAPJE0005755',
@@ -3452,7 +3453,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121350517',
     driverLicenseNumber: 'گواهینامه-ویژه-11307',
     serviceSpecs: queryOnlineMachineSpecs('DOOSAN 340')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: DHKCECAPJE0005755. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: DHKCECAPJE0005755. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11401',
@@ -3460,8 +3461,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'غلطک هام (HAMM 3410)',
     category: 'ماشین‌آلات تراکم خاک و آسفالت',
     machineType: 'roller' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Wirtgen / HAMM Germany',
     model: 'HAMM 3410',
     serialNumber: 'H1690428',
@@ -3479,7 +3480,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121353431',
     driverLicenseNumber: 'گواهینامه-ویژه-11401',
     serviceSpecs: queryOnlineMachineSpecs('HAMM 3410')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: H1690428. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: H1690428. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11403',
@@ -3487,8 +3488,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'غلطک HAMM (HAMM 3410)',
     category: 'ماشین‌آلات تراکم خاک و آسفالت',
     machineType: 'roller' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Wirtgen / HAMM Germany',
     model: 'HAMM 3410',
     serialNumber: 'H1690440',
@@ -3506,7 +3507,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121353493',
     driverLicenseNumber: 'گواهینامه-ویژه-11403',
     serviceSpecs: queryOnlineMachineSpecs('HAMM 3410')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: H1690440. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: H1690440. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11404',
@@ -3514,8 +3515,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'غلطک HAMM (HAMM3410)',
     category: 'ماشین‌آلات تراکم خاک و آسفالت',
     machineType: 'roller' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Wirtgen / HAMM Germany',
     model: 'HAMM3410',
     serialNumber: 'SN-11404',
@@ -3533,7 +3534,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121353524',
     driverLicenseNumber: 'گواهینامه-ویژه-11404',
     serviceSpecs: queryOnlineMachineSpecs('HAMM3410')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-11601',
@@ -3541,8 +3542,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کمپرسور 750 زرد (اینگر سورلندxp750)',
     category: 'تاسیسات مولد برق و هوای فشرده',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Ingersoll Rand',
     model: 'اینگر سورلندxp750',
     serialNumber: 'SN-11601',
@@ -3560,7 +3561,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121359631',
     driverLicenseNumber: 'گواهینامه-ویژه-11601',
     serviceSpecs: queryOnlineMachineSpecs('اینگر سورلندxp750')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-12102',
@@ -3568,8 +3569,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'پمپ انتقال بتن FM',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo FM / Schwing',
     model: 'Concrete pump',
     serialNumber: '179-44ع57',
@@ -3587,7 +3588,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121375162',
     driverLicenseNumber: 'گواهینامه-ویژه-12102',
     serviceSpecs: queryOnlineMachineSpecs('پمپ انتقال بتن FM')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 179-44ع57. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 179-44ع57. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-12103',
@@ -3595,8 +3596,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'پمپ انتقال بتن Actros',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz Actros / Schwing',
     model: 'Concrete pump',
     serialNumber: '647-44ع98',
@@ -3614,7 +3615,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121375193',
     driverLicenseNumber: 'گواهینامه-ویژه-12103',
     serviceSpecs: queryOnlineMachineSpecs('پمپ انتقال بتن Actros')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 647-44ع98. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 647-44ع98. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-12508',
@@ -3622,8 +3623,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'ژنراتور ولوو 250kva (VOLVO PENTA 250kVA)',
     category: 'تاسیسات مولد برق و هوای فشرده',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo Penta',
     model: 'VOLVO PENTA 250kVA',
     serialNumber: 'SN-12508',
@@ -3641,7 +3642,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121387748',
     driverLicenseNumber: 'گواهینامه-ویژه-12508',
     serviceSpecs: queryOnlineMachineSpecs('VOLVO PENTA 250kVA')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-12512',
@@ -3649,8 +3650,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'ژنراتورکاترپیلار400 (CAT 400kVA)',
     category: 'تاسیسات مولد برق و هوای فشرده',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Caterpillar',
     model: 'CAT 400kVA',
     serialNumber: '5311816448',
@@ -3668,7 +3669,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121387872',
     driverLicenseNumber: 'گواهینامه-ویژه-12512',
     serviceSpecs: queryOnlineMachineSpecs('CAT 400kVA')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 5311816448. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 5311816448. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13002',
@@ -3676,8 +3677,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تریلی VOLVO 420',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo Trucks',
     model: 'Tractor-trailer',
     serialNumber: '842-44ع89',
@@ -3695,7 +3696,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121403062',
     driverLicenseNumber: 'گواهینامه-ویژه-13002',
     serviceSpecs: queryOnlineMachineSpecs('تریلی VOLVO 420')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 842-44ع89. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 842-44ع89. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-13003',
@@ -3703,8 +3704,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تریلی دانگ فنگ',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Dongfeng',
     model: 'Tractor-trailer',
     serialNumber: 'SN-13003',
@@ -3722,7 +3723,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121403093',
     driverLicenseNumber: 'گواهینامه-ویژه-13003',
     serviceSpecs: queryOnlineMachineSpecs('تریلی دانگ فنگ')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13004',
@@ -3730,8 +3731,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تریلی VOLVO 420',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo Trucks',
     model: 'Tractor-trailer',
     serialNumber: '431-55ع42',
@@ -3749,7 +3750,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121403124',
     driverLicenseNumber: 'گواهینامه-ویژه-13004',
     serviceSpecs: queryOnlineMachineSpecs('تریلی VOLVO 420')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 431-55ع42. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 431-55ع42. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-13007',
@@ -3757,8 +3758,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تریلی ولوو (VOLVO FH 440)',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo Trucks',
     model: 'VOLVO FH 440',
     serialNumber: '275-65ع36',
@@ -3776,7 +3777,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121403217',
     driverLicenseNumber: 'گواهینامه-ویژه-13007',
     serviceSpecs: queryOnlineMachineSpecs('VOLVO FH 440')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 275-65ع36. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 275-65ع36. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-13008',
@@ -3784,8 +3785,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تریلی ولوو',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Volvo Trucks',
     model: 'Tractor-trailer',
     serialNumber: 'SN-13008',
@@ -3803,7 +3804,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121403248',
     driverLicenseNumber: 'گواهینامه-ویژه-13008',
     serviceSpecs: queryOnlineMachineSpecs('تریلی ولوو')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-13102',
@@ -3811,8 +3812,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کمپرسی بنز (2624)',
     category: 'کامیون و کمپرسی سنگین',
     machineType: 'dumptruck' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / خاور',
     model: '2624',
     serialNumber: '423-22ع99',
@@ -3830,7 +3831,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121406162',
     driverLicenseNumber: 'گواهینامه-ویژه-13102',
     serviceSpecs: queryOnlineMachineSpecs('2624')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 423-22ع99. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 423-22ع99. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13113',
@@ -3838,8 +3839,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کمپرسی بنز',
     category: 'کامیون و کمپرسی سنگین',
     machineType: 'dumptruck' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / خاور',
     model: 'Dump truck',
     serialNumber: '361ع99',
@@ -3857,7 +3858,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121406503',
     driverLicenseNumber: 'گواهینامه-ویژه-13113',
     serviceSpecs: queryOnlineMachineSpecs('کمپرسی بنز')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 361ع99. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 361ع99. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13116',
@@ -3865,8 +3866,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کمپرسی بنز (2624)',
     category: 'کامیون و کمپرسی سنگین',
     machineType: 'dumptruck' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / خاور',
     model: '2624',
     serialNumber: '916-55ع47',
@@ -3884,7 +3885,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121406596',
     driverLicenseNumber: 'گواهینامه-ویژه-13116',
     serviceSpecs: queryOnlineMachineSpecs('2624')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 916-55ع47. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 916-55ع47. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13117',
@@ -3892,8 +3893,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کامیون کمپرسی',
     category: 'کامیون و کمپرسی سنگین',
     machineType: 'dumptruck' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / خاور',
     model: 'Dump truck',
     serialNumber: '251-55ع49',
@@ -3911,7 +3912,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121406627',
     driverLicenseNumber: 'گواهینامه-ویژه-13117',
     serviceSpecs: queryOnlineMachineSpecs('13117 کامیون کمپرسی', 'Mercedes-Benz 2624')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 251-55ع49. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 251-55ع49. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13201',
@@ -3919,8 +3920,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تراک میکسر',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / Schwing',
     model: 'Truck mixer',
     serialNumber: '614-84ع34',
@@ -3938,7 +3939,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121409231',
     driverLicenseNumber: 'گواهینامه-ویژه-13201',
     serviceSpecs: queryOnlineMachineSpecs('تراک میکسر')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 614-84ع34. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 614-84ع34. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13202',
@@ -3946,8 +3947,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تراک میکسر بنز',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / Schwing',
     model: 'Truck mixer',
     serialNumber: '484-44ع33',
@@ -3965,7 +3966,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121409262',
     driverLicenseNumber: 'گواهینامه-ویژه-13202',
     serviceSpecs: queryOnlineMachineSpecs('تراک میکسر بنز')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 484-44ع33. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 484-44ع33. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13207',
@@ -3973,8 +3974,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تراک میکسر بنز',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / Schwing',
     model: 'Truck mixer',
     serialNumber: '433ع99',
@@ -3992,7 +3993,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121409417',
     driverLicenseNumber: 'گواهینامه-ویژه-13207',
     serviceSpecs: queryOnlineMachineSpecs('تراک میکسر بنز')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 433ع99. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 433ع99. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13209',
@@ -4000,8 +4001,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تراک میکسر بنز',
     category: 'تراک میکسر و بتن‌ریزی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / Schwing',
     model: 'Truck mixer',
     serialNumber: '493-55ع11',
@@ -4019,7 +4020,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121409479',
     driverLicenseNumber: 'گواهینامه-ویژه-13209',
     serviceSpecs: queryOnlineMachineSpecs('تراک میکسر بنز')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 493-55ع11. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 493-55ع11. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13304',
@@ -4027,8 +4028,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تانکر آب بنز (2624)',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz',
     model: '2624',
     serialNumber: '149-84ع59',
@@ -4046,7 +4047,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121412424',
     driverLicenseNumber: 'گواهینامه-ویژه-13304',
     serviceSpecs: queryOnlineMachineSpecs('2624')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 149-84ع59. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 149-84ع59. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13403',
@@ -4054,8 +4055,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'کامیونت ایسوزو',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Isuzu',
     model: 'Light truck',
     serialNumber: '263-65ع53',
@@ -4073,7 +4074,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121415493',
     driverLicenseNumber: 'گواهینامه-ویژه-13403',
     serviceSpecs: queryOnlineMachineSpecs('کامیونت ایسوزو')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 263-65ع53. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 263-65ع53. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-13404',
@@ -4081,8 +4082,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'بنز خاور 608',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz / خاور',
     model: 'Light truck',
     serialNumber: '314ع91',
@@ -4100,7 +4101,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121415524',
     driverLicenseNumber: 'گواهینامه-ویژه-13404',
     serviceSpecs: queryOnlineMachineSpecs('بنز خاور 608')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 314ع91. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 314ع91. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13405',
@@ -4108,8 +4109,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'مینی باس بنز',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz',
     model: 'Minibus',
     serialNumber: '733ع88',
@@ -4127,7 +4128,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121415555',
     driverLicenseNumber: 'گواهینامه-ویژه-13405',
     serviceSpecs: queryOnlineMachineSpecs('مینی باس بنز')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 733ع88. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 733ع88. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13505',
@@ -4135,8 +4136,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'جرثقیل 20 تن تادانو',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Tadano',
     model: 'Crane',
     serialNumber: '845-44ع49',
@@ -4154,7 +4155,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121418655',
     driverLicenseNumber: 'گواهینامه-ویژه-13505',
     serviceSpecs: queryOnlineMachineSpecs('جرثقیل 20 تن تادانو')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 845-44ع49. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 845-44ع49. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13506',
@@ -4162,8 +4163,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'جرثقیل 35 تن KATO (KATO 35t)',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'KATO',
     model: 'KATO 35t',
     serialNumber: 'SN-13506',
@@ -4181,7 +4182,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121418686',
     driverLicenseNumber: 'گواهینامه-ویژه-13506',
     serviceSpecs: queryOnlineMachineSpecs('KATO 35t')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: موجود در پرونده. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-13507',
@@ -4189,8 +4190,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'جرثقیل 10 تن (2624)',
     category: 'ماشین‌آلات صنعتی و کارگاهی',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Mercedes-Benz',
     model: '2624',
     serialNumber: '335-55ع36',
@@ -4208,7 +4209,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121418717',
     driverLicenseNumber: 'گواهینامه-ویژه-13507',
     serviceSpecs: queryOnlineMachineSpecs('2624')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 335-55ع36. کنتور بر اساس h.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 335-55ع36. کنتور بر اساس h.'
   },
   {
     id: 'ast-site-14208',
@@ -4216,8 +4217,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'نیسان پیکاب14208 (نیسان پیکاپ)',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Nissan / پارس‌خودرو',
     model: 'نیسان پیکاپ',
     serialNumber: '889-84ع86',
@@ -4235,7 +4236,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121440448',
     driverLicenseNumber: 'گواهینامه-ویژه-14208',
     serviceSpecs: queryOnlineMachineSpecs('نیسان پیکاپ')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 889-84ع86. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 889-84ع86. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14216',
@@ -4243,8 +4244,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'تویوتاکرولا 1800',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'Toyota',
     model: 'Sedan',
     serialNumber: '366-99ب86',
@@ -4262,7 +4263,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121440696',
     driverLicenseNumber: 'گواهینامه-ویژه-14216',
     serviceSpecs: queryOnlineMachineSpecs('تویوتاکرولا 1800')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 366-99ب86. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 366-99ب86. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14220',
@@ -4270,8 +4271,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'وانت مزدا تک کابین',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'گروه بهمن / Mazda',
     model: 'Pickup',
     serialNumber: '621و59',
@@ -4289,7 +4290,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121440820',
     driverLicenseNumber: 'گواهینامه-ویژه-14220',
     serviceSpecs: queryOnlineMachineSpecs('وانت مزدا تک کابین')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 621و59. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 621و59. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14228',
@@ -4297,8 +4298,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'سمند EF7 (LX سمند)',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'ایران‌خودرو',
     model: 'LX سمند',
     serialNumber: '244-45ق85',
@@ -4316,7 +4317,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121441068',
     driverLicenseNumber: 'گواهینامه-ویژه-14228',
     serviceSpecs: queryOnlineMachineSpecs('LX سمند')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 244-45ق85. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 244-45ق85. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14229',
@@ -4324,8 +4325,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'وانت مزدا دو کابین سفید',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'گروه بهمن / Mazda',
     model: 'Pickup',
     serialNumber: '696-45و33',
@@ -4343,7 +4344,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121441099',
     driverLicenseNumber: 'گواهینامه-ویژه-14229',
     serviceSpecs: queryOnlineMachineSpecs('وانت مزدا دو کابین سفید')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 696-45و33. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 696-45و33. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14231',
@@ -4351,8 +4352,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'وانت مزدا تک کابین سفید (مزدا تک کابین سفید)',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'گروه بهمن / Mazda',
     model: 'مزدا تک کابین سفید',
     serialNumber: '311-45ن51',
@@ -4370,7 +4371,7 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121441161',
     driverLicenseNumber: 'گواهینامه-ویژه-14231',
     serviceSpecs: queryOnlineMachineSpecs('مزدا تک کابین سفید')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 311-45ن51. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 311-45ن51. کنتور بر اساس km.'
   },
   {
     id: 'ast-site-14232',
@@ -4378,8 +4379,8 @@ export const siteFleetMachines: MachineryAsset[] = [
     name: 'وانت مزدا تک کابین سفید',
     category: 'ناوگان سبک و ترابری کارگاه',
     machineType: 'industrial' as MachineType,
-    workshopLocation: 'کارگاه و سایت عملیاتی چابهار',
-    projectName: 'پروژه راهسازی و زیرساخت چابهار',
+    workshopLocation: DEFAULT_WORKSHOP,
+    projectName: DEFAULT_PROJECT,
     manufacturer: 'گروه بهمن / Mazda',
     model: 'Pickup',
     serialNumber: '482-45ه16',
@@ -4397,6 +4398,6 @@ export const siteFleetMachines: MachineryAsset[] = [
     driverPhone: '09121441192',
     driverLicenseNumber: 'گواهینامه-ویژه-14232',
     serviceSpecs: queryOnlineMachineSpecs('وانت مزدا تک کابین سفید')?.specs || earthmovingCatalog[0].specs,
-    notes: 'ماشین فعال کارگاه چابهار. پلاک/شاسی: 482-45ه16. کنتور بر اساس km.'
+    notes: 'ماشین فعال کارگاه میناب. پلاک/شاسی: 482-45ه16. کنتور بر اساس km.'
   },
 ];

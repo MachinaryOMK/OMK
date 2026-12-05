@@ -33,7 +33,8 @@ service cloud.firestore {
 
     // Test connection doc
     match /test/{testId} {
-      allow read, write: if true;
+      allow read: if isSignedIn();
+      allow write: if false;
     }
 
     // Admins collection
@@ -47,7 +48,7 @@ service cloud.firestore {
       return data.id is string && data.id.size() <= 128 &&
              data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100 &&
              data.email is string && data.email.size() <= 150 &&
-             data.role is string && data.role.size() <= 50;
+             data.role is string && data.role.size() > 0 && data.role.size() <= 100;
     }
 
     function isValidAsset(data) {
@@ -94,51 +95,108 @@ service cloud.firestore {
              data.status in ['pending', 'converted_to_wo', 'resolved'];
     }
 
+    match /personnel/{personnelId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(personnelId) &&
+        isValidUser(incoming()) && incoming().id == personnelId;
+      allow delete: if isAdmin() && isValidId(personnelId);
+    }
+
     // Users Collection
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && isValidUser(incoming());
-      allow update: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && isValidUser(incoming());
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) &&
+        ((request.auth.uid == userId && incoming().role == 'تکنسین فنی نت') || isAdmin());
+      allow update: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) &&
+        ((request.auth.uid == userId && incoming().role == existing().role) || isAdmin());
       allow delete: if isAdmin();
     }
 
     // Machinery Assets Collection
     match /assets/{assetId} {
-      allow read: if true;
-      allow create: if (isSignedIn() || true) && isValidId(assetId) && isValidAsset(incoming());
-      allow update: if (isSignedIn() || true) && isValidId(assetId) && isValidAsset(incoming());
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(assetId) && isValidAsset(incoming());
+      allow update: if isSignedIn() && isValidId(assetId) && isValidAsset(incoming());
       allow delete: if isAdmin();
     }
 
     // Work Orders Collection
     match /workOrders/{workOrderId} {
-      allow read: if true;
-      allow create: if (isSignedIn() || true) && isValidId(workOrderId) && isValidWorkOrder(incoming());
-      allow update: if (isSignedIn() || true) && isValidId(workOrderId) && isValidWorkOrder(incoming());
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(workOrderId) && isValidWorkOrder(incoming());
+      allow update: if isSignedIn() && isValidId(workOrderId) && isValidWorkOrder(incoming());
       allow delete: if isAdmin();
     }
 
     // Preventive Maintenance Tasks
     match /preventiveTasks/{taskId} {
-      allow read: if true;
-      allow create: if (isSignedIn() || true) && isValidId(taskId) && isValidPreventiveTask(incoming());
-      allow update: if (isSignedIn() || true) && isValidId(taskId) && isValidPreventiveTask(incoming());
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(taskId) && isValidPreventiveTask(incoming());
+      allow update: if isSignedIn() && isValidId(taskId) && isValidPreventiveTask(incoming());
       allow delete: if isAdmin();
     }
 
     // Spare Parts Collection
     match /spareParts/{partId} {
-      allow read: if true;
-      allow create: if (isSignedIn() || true) && isValidId(partId) && isValidSparePart(incoming());
-      allow update: if (isSignedIn() || true) && isValidId(partId) && isValidSparePart(incoming());
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(partId) && isValidSparePart(incoming());
+      allow update: if isSignedIn() && isValidId(partId) && isValidSparePart(incoming());
       allow delete: if isAdmin();
     }
 
     // Operator Breakdown Incidents
     match /incidents/{incidentId} {
-      allow read: if true;
-      allow create: if (isSignedIn() || true) && isValidId(incidentId) && isValidIncident(incoming());
-      allow update: if (isSignedIn() || true) && isValidId(incidentId) && isValidIncident(incoming());
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(incidentId) && isValidIncident(incoming());
+      allow update: if isSignedIn() && isValidId(incidentId) && isValidIncident(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /sitePMPlans/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /fuelRecords/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /dailyLogs/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /leaveRequests/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /fleetDocuments/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /handovers/{recordId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && isValidId(recordId);
+      allow delete: if isAdmin();
+    }
+
+    match /appConfig/{configId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && configId == 'shared';
       allow delete: if isAdmin();
     }
   }

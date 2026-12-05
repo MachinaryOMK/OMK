@@ -1,8 +1,31 @@
 import React from 'react';
-import { PersianFontOption } from '../components/FontSettingsModal';
 
 export type PrintPaperSize = 'A4' | 'A5' | 'Letter';
 export type PrintOrientation = 'portrait' | 'landscape';
+export type PersianFontOption =
+  | 'vazir'
+  | 'noto'
+  | 'b-nazanin'
+  | 'b-zar'
+  | 'b-titr'
+  | 'b-mitra'
+  | 'b-yekan'
+  | 'tahoma';
+
+export const PERSIAN_FONT_OPTIONS: readonly PersianFontOption[] = [
+  'vazir',
+  'noto',
+  'b-nazanin',
+  'b-zar',
+  'b-titr',
+  'b-mitra',
+  'b-yekan',
+  'tahoma',
+];
+
+export function isPersianFontOption(value: unknown): value is PersianFontOption {
+  return typeof value === 'string' && PERSIAN_FONT_OPTIONS.includes(value as PersianFontOption);
+}
 
 export interface PrintSettings {
   paperSize: PrintPaperSize;
@@ -20,17 +43,17 @@ export interface PrintSettings {
 }
 
 export const DEFAULT_PRINT_SETTINGS: PrintSettings = {
-  paperSize: 'A4',
-  orientation: 'portrait',
-  marginMm: 10,
-  fontSizePt: 10.5,
+  paperSize: 'A5',
+  orientation: 'landscape',
+  marginMm: 6,
+  fontSizePt: 9,
   fontFamily: 'vazir',
   companyHeader: 'صنایع ماشین‌آلات صنعتی OMK',
   departmentSubtitle: 'اداره نگهداری و تعمیرات ماشین‌آلات (CMMS)',
   showHeader: true,
-  showFooter: true,
+  showFooter: false,
   showSignatures: true,
-  showCostColumns: true,
+  showCostColumns: false,
   highContrastBW: false,
 };
 
@@ -39,5 +62,6 @@ export interface PrintDocumentPayload {
   subtitle?: string;
   documentCode?: string;
   suggestedOrientation?: PrintOrientation;
+  suggestedPaperSize?: PrintPaperSize;
   renderContent: (settings: PrintSettings) => React.ReactNode;
 }

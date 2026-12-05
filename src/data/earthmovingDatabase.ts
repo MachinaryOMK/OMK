@@ -330,7 +330,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'industrial',
     defaultEngineModel: 'Volvo Penta TAD734GE / TAD740GE (7.15L)',
     aliases: ['250kva', 'volvo penta', 'tad734', 'tad740', 'ژنراتور ولوو', '12508'],
-    notes: 'ژنراتور صنعتی ۲۵۰ کاوا ۱۵۰۰ دور پیوسته برای تامین برق مرکزی کارگاه چابهار.',
+    notes: 'ژنراتور صنعتی ۲۵۰ کاوا ۱۵۰۰ دور پیوسته برای تامین برق مرکزی کارگاه میناب.',
     specs: {
       engineModel: 'Volvo Penta TAD734GE (6-Cyl 7.15L)',
       engineOilType: 'Volvo VDS-3 / VDS-4 SAE 15W-40 CI-4',
@@ -428,7 +428,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'dumptruck',
     defaultEngineModel: 'Volvo D12D (420 HP) / D13A (440 HP)',
     aliases: ['volvo 420', 'fh 440', 'fh440', 'تریلی ولوو', 'پمپ انتقال بتن fm', '12102', '13002', '13004', '13007', '13008'],
-    notes: 'کشنده‌های ۴۲۰/۴۴۰ ولوو و شاسی پمپ بتن FM کارگاه چابهار.',
+    notes: 'کشنده‌های ۴۲۰/۴۴۰ ولوو و شاسی پمپ بتن FM کارگاه میناب.',
     specs: {
       engineModel: 'Volvo D12D 420 / D13A 440 (6-Cyl Inline)',
       engineOilType: 'Volvo VDS-3 / VDS-4 SAE 15W-40 یا 10W-40',
@@ -630,7 +630,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'industrial',
     defaultEngineModel: 'Isuzu 4HK1-TC (5.2L Turbo Diesel)',
     aliases: ['ایسوزو', 'کامیونت ایسوزو', 'isuzu', 'npr', 'nqr', '13403'],
-    notes: 'کامیونت خدماتی و حمل قطعات و تجهیزات ۶ تا ۸ تن کارگاه چابهار.',
+    notes: 'کامیونت خدماتی و حمل قطعات و تجهیزات ۶ تا ۸ تن کارگاه میناب.',
     specs: {
       engineModel: 'Isuzu 4HK1-TCN (5.2L Common Rail)',
       engineOilType: '15W-40 CI-4 / 10W-40 دیزلی',
@@ -679,7 +679,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'industrial',
     defaultEngineModel: 'Mercedes-Benz OM314 (3.8L 4-Cyl Diesel)',
     aliases: ['608', 'خاور 608', 'بنز خاور', 'مینی باس بنز', 'o309', 'minibus', '13404', '13405'],
-    notes: 'کامیونت خاور ۶۰۸ و مینی‌بوس ترابری پرسنل کارگاه چابهار با موتور چهار سیلندر OM314.',
+    notes: 'کامیونت خاور ۶۰۸ و مینی‌بوس ترابری پرسنل کارگاه میناب با موتور چهار سیلندر OM314.',
     specs: {
       engineModel: 'Mercedes-Benz OM 314 (3.8L 4-Cyl)',
       engineOilType: '20W-50 یا 15W-40 API CF-4',
@@ -778,7 +778,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'industrial',
     defaultEngineModel: 'Mitsubishi 6D22 / 6D24 Turbo Diesel (11.1L)',
     aliases: ['kato', 'kato 35t', 'جرثقیل 35 تن', 'kr35', 'nk350', '13506'],
-    notes: 'جرثقیل سنگین ۳۵ تنی کاتو مناسب نصب تجهیزات کارگاه و اسکله چابهار.',
+    notes: 'جرثقیل سنگین ۳۵ تنی کاتو مناسب نصب تجهیزات کارگاه و اسکله میناب.',
     specs: {
       engineModel: 'Mitsubishi 6D22 / 6D24-T (11.1L)',
       engineOilType: '15W-40 CI-4 دیزلی سنگین',
@@ -931,7 +931,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     notes: 'وانت تدارکاتی کارگاه (تک‌کابین و دوکابین سفید) جهت ترابری سریع لوازم یدکی و تدارکات.',
     specs: {
       engineModel: 'Mazda FE 2.0L EFI (بهمن موتور)',
-      engineOilType: '10W-40 API SL/SM (در هوای گرم چابهار 20W-50 در کارکرد بالا)',
+      engineOilType: '10W-40 API SL/SM (در هوای گرم میناب 20W-50 در کارکرد بالا)',
       engineOilCapacity: 4.1,
       engineOilFilterPart: 'Mazda B6Y1-14-302A / سرکان SF-212 / بهران فلتر',
       engineOilChangeInterval: 5000,
@@ -977,7 +977,7 @@ export const earthmovingCatalog: MachineCatalogItem[] = [
     machineType: 'industrial',
     defaultEngineModel: 'IKCO EF7 1.7L 16V CVVT',
     aliases: ['سمند', 'lx سمند', 'ef7', '14228'],
-    notes: 'سواری اداری و نظارتی پروژه چابهار با موتور ۱۶ سوپاپ EF7.',
+    notes: 'سواری اداری و نظارتی پروژه میناب با موتور ۱۶ سوپاپ EF7.',
     specs: {
       engineModel: 'IKCO EF7 1.7L (16V CVVT)',
       engineOilType: '10W-40 API SN/SM نیمه‌سنتتیک (یا 5W-40)',

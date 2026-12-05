@@ -152,7 +152,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
           <div>
             <div className="flex items-center justify-between px-2 mb-2">
               <span className="text-[11px] font-semibold text-slate-400">
-                ماشین‌آلات ناوگان چابهار ({matchedAssets.length})
+                ماشین‌آلات ناوگان میناب ({matchedAssets.length})
               </span>
               {q && (
                 <span className="text-[10px] text-amber-400">

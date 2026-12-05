@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   User as UserIcon,
   Mail,
@@ -43,6 +43,7 @@ import {
   calculateDaysInclusive
 } from '../../utils/dateUtils';
 import { usePrint } from '../../context/PrintContext';
+import { compressAvatarImage } from '../../utils/imageCompression';
 import avatarFleetDirector from '../../assets/images/avatar_fleet_director_1795008761098.jpg';
 import avatarMechSupervisor from '../../assets/images/avatar_mech_supervisor_1795008762521.jpg';
 import avatarElecSupervisor from '../../assets/images/avatar_elec_supervisor_1795008762856.jpg';
@@ -63,7 +64,9 @@ const ROLE_OPTIONS: UserRole[] = [
   'تکنسین فنی نت',
   'اپراتور خط تولید',
   'راننده ماشین‌آلات سنگین',
-  'انباردار و تدارکات'
+  'انباردار و تدارکات',
+  'مکانیک',
+  'سرویسکار'
 ];
 
 const SHIFT_LABELS: Record<WorkShift, string> = {
@@ -131,19 +134,25 @@ const SAMPLE_AVATARS = [
   avatarTechMech
 ];
 
+const getAvatarInitials = (fullName: string): string =>
+  fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('') || '؟';
+
 export const UserProfileView: React.FC<UserProfileViewProps> = ({
   onOpenAuthModal,
   initialSubTab = 'personnel'
 }) => {
   const {
     currentUser,
+    cloudUser,
+    isLocallyAuthenticated,
     updateProfile,
     addPersonnel,
     updatePersonnel,
     deletePersonnel,
+    setLocalPin,
     logout,
     users,
-    switchUser
+    personnelSyncError
   } = useAuth();
 
   const {
@@ -157,7 +166,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     deleteAttendanceRecord,
     addLeaveRequest,
     updateLeaveRequestStatus,
-    deleteLeaveRequest
+    deleteLeaveRequest,
+    customJobTitles,
+    addCustomJobTitle
   } = useOfflineSync();
   const { openPrintPreview } = usePrint();
 
@@ -208,6 +219,23 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     leaveBalanceDays: 26,
     avatarUrl: SAMPLE_AVATARS[4]
   });
+  const [newJobTitle, setNewJobTitle] = useState('');
+  const [personPin, setPersonPin] = useState('');
+  const roleOptions = useMemo(
+    () => Array.from(new Set([...ROLE_OPTIONS, ...customJobTitles])),
+    [customJobTitles]
+  );
+
+  const handleAddJobTitle = () => {
+    const cleanTitle = newJobTitle.trim();
+    if (!addCustomJobTitle(cleanTitle)) {
+      showToast('عنوان شغلی خالی یا تکراری است.', 'error');
+      return;
+    }
+    setPersonForm((previous) => ({ ...previous, role: cleanTitle as UserRole }));
+    setNewJobTitle('');
+    showToast(`عنوان شغلی «${cleanTitle}» ثبت شد.`);
+  };
 
   const [deleteConfirmTarget, setDeleteConfirmTarget] = useState<
     | { kind: 'person'; id: string; label: string }
@@ -248,6 +276,8 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   const [department, setDepartment] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [avatarError, setAvatarError] = useState(false);
+  const profilePhotoInputRef = useRef<HTMLInputElement>(null);
+  const personnelPhotoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (currentUser) {
@@ -257,7 +287,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       setRole(currentUser.role);
       setCompany(currentUser.company);
       setDepartment(currentUser.department);
-      setAvatarUrl(currentUser.avatarUrl);
+      setAvatarUrl(currentUser.avatarUrl || '');
       setAvatarError(false);
     }
   }, [currentUser]);
@@ -357,6 +387,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   // Personnel modal handlers
   const openAddPersonnelModal = () => {
     setEditingPerson(null);
+    setPersonPin('');
     setPersonForm({
       fullName: '',
       personnelCode: `OMK-${101 + users.length}`,
@@ -376,6 +407,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
 
   const openEditPersonnelModal = (person: User) => {
     setEditingPerson(person);
+    setPersonPin('');
     setPersonForm({
       fullName: person.fullName,
       personnelCode: person.personnelCode || '',
@@ -388,15 +420,20 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       shift: person.shift || 'morning',
       employmentStatus: person.employmentStatus || 'active',
       leaveBalanceDays: person.leaveBalanceDays ?? 24,
-      avatarUrl: person.avatarUrl || SAMPLE_AVATARS[0]
+      avatarUrl: person.avatarUrl || ''
     });
     setIsPersonnelModalOpen(true);
   };
 
-  const handleSubmitPersonnelModal = (e: React.FormEvent) => {
+  const handleSubmitPersonnelModal = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPin = personPin.trim();
+    if (cleanPin && !/^\d{5,12}$/.test(cleanPin)) {
+      showToast('PIN محلی باید بین ۵ تا ۱۲ رقم باشد.', 'error');
+      return;
+    }
     if (editingPerson) {
-      updatePersonnel(editingPerson.id, {
+      const updated = updatePersonnel(editingPerson.id, {
         fullName: personForm.fullName.trim(),
         personnelCode: personForm.personnelCode.trim(),
         nationalId: personForm.nationalId.trim() || undefined,
@@ -410,6 +447,22 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
         leaveBalanceDays: Number(personForm.leaveBalanceDays) || 0,
         avatarUrl: personForm.avatarUrl
       });
+      if (!updated) {
+        showToast('تغییر این حساب مجاز نیست.', 'error');
+        return;
+      }
+      if (cleanPin) {
+        const pinResult = await setLocalPin(
+          editingPerson.id,
+          cleanPin,
+          personForm.personnelCode.trim()
+        );
+        if (!pinResult.success) {
+          setIsPersonnelModalOpen(false);
+          showToast(`مشخصات ذخیره شد؛ تنظیم PIN ناموفق بود: ${pinResult.error}`, 'error');
+          return;
+        }
+      }
       setIsPersonnelModalOpen(false);
       showToast(`مشخصات «${personForm.fullName}» با موفقیت ویرایش شد.`);
     } else {
@@ -430,6 +483,18 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       if (!res.success) {
         showToast(res.error || 'خطا در افزودن پرسنل', 'error');
         return;
+      }
+      if (cleanPin && res.user) {
+        const pinResult = await setLocalPin(
+          res.user.id,
+          cleanPin,
+          res.user.personnelCode
+        );
+        if (!pinResult.success) {
+          setIsPersonnelModalOpen(false);
+          showToast(`پرسنل ذخیره شد؛ تنظیم PIN ناموفق بود: ${pinResult.error}`, 'error');
+          return;
+        }
       }
       setIsPersonnelModalOpen(false);
       showToast(`پرسنل جدید «${personForm.fullName}» به سامانه اضافه شد.`);
@@ -573,7 +638,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
   // My Profile Save
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateProfile({
+    const saved = await updateProfile({
       fullName,
       email,
       phone,
@@ -582,7 +647,29 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
       department,
       avatarUrl
     });
-    showToast('اطلاعات پروفایل کاربری با موفقیت بروزرسانی شد.');
+    showToast(
+      saved
+        ? 'اطلاعات پروفایل کاربری با موفقیت بروزرسانی شد.'
+        : 'ذخیرهٔ پروفایل در فضای ابری انجام نشد؛ اتصال و مجوزهای Firebase را بررسی کنید.',
+      saved ? 'success' : 'error'
+    );
+  };
+
+  const handlePhotoUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+    setPhoto: (dataUrl: string) => void,
+    resetError?: () => void
+  ) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    try {
+      const dataUrl = await compressAvatarImage(file);
+      setPhoto(dataUrl);
+      resetError?.();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'بارگذاری تصویر ناموفق بود.', 'error');
+    }
   };
 
   const handlePrintPersonnelList = () => {
@@ -860,6 +947,11 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
     <div className="space-y-6 animate-fade-in">
       {/* Main View Content (hidden when Leave Print Modal is printing) */}
       <div className={isPrintModalOpen ? 'print:hidden space-y-6' : 'space-y-6'}>
+        {personnelSyncError && activeSubTab === 'personnel' && (
+          <p role="alert" className="rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs text-red-200">
+            {personnelSyncError}
+          </p>
+        )}
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 rounded-2xl surface-card print:hidden">
           <div>
@@ -1019,7 +1111,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                   className="w-full px-3 py-2 form-input-persian"
                 >
                   <option value="all">همه سمت‌های سازمانی</option>
-                  {ROLE_OPTIONS.map((r) => (
+                  {roleOptions.map((r) => (
                     <option key={r} value={r}>
                       {r}
                     </option>
@@ -1114,12 +1206,18 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           </td>
                           <td className="p-3">
                             <div className="flex items-center gap-2.5">
-                              <img
-                                src={person.avatarUrl || SAMPLE_AVATARS[0]}
-                                alt={person.fullName}
-                                referrerPolicy="no-referrer"
-                                className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0 print:hidden"
-                              />
+                              {person.avatarUrl ? (
+                                <img
+                                  src={person.avatarUrl}
+                                  alt={person.fullName}
+                                  referrerPolicy="no-referrer"
+                                  className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0 print:hidden"
+                                />
+                              ) : (
+                                <div className="w-8 h-8 rounded-lg bg-slate-800 border border-white/10 shrink-0 print:hidden flex items-center justify-center text-[10px] font-bold text-amber-300">
+                                  {getAvatarInitials(person.fullName)}
+                                </div>
+                              )}
                               <div>
                                 <div className="font-bold text-white flex items-center gap-1.5">
                                   <span>{person.fullName}</span>
@@ -1166,19 +1264,6 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           </td>
                           <td className="p-3 print:hidden">
                             <div className="flex items-center gap-1.5">
-                              {!isCurrent && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    switchUser(person.id);
-                                    showToast(`حساب فعال به «${person.fullName}» تغییر یافت.`);
-                                  }}
-                                  className="px-2.5 py-1.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap"
-                                  title="ورود با این کاربر"
-                                >
-                                  فعال‌سازی
-                                </button>
-                              )}
                               <button
                                 type="button"
                                 onClick={() => openEditPersonnelModal(person)}
@@ -1778,9 +1863,9 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                 <div className="space-y-4">
                   <div className="p-5 rounded-2xl surface-card text-center space-y-3">
                     <div className="relative inline-block mx-auto">
-                      {!avatarError ? (
+                      {avatarUrl && !avatarError ? (
                         <img
-                          src={avatarUrl || SAMPLE_AVATARS[0]}
+                          src={avatarUrl}
                           alt={fullName}
                           referrerPolicy="no-referrer"
                           onError={() => setAvatarError(true)}
@@ -1788,7 +1873,7 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                         />
                       ) : (
                         <div className="w-24 h-24 rounded-full bg-slate-800 border-2 border-amber-500/60 flex items-center justify-center text-2xl font-bold text-amber-400">
-                          {fullName.slice(0, 1) || 'U'}
+                          {getAvatarInitials(fullName)}
                         </div>
                       )}
                       <div className="absolute bottom-0 right-0 p-1.5 rounded-full bg-amber-500 text-slate-950 shadow">
@@ -1804,6 +1889,15 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     <p className="text-xs text-slate-400">{company}</p>
 
                     <div className="pt-3 border-t border-white/[0.08]">
+                      <input
+                        ref={profilePhotoInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) =>
+                          void handlePhotoUpload(event, setAvatarUrl, () => setAvatarError(false))
+                        }
+                      />
                       <span className="text-[11px] text-slate-400 block mb-2.5">انتخاب تصویر پرسنلی:</span>
                       <div className="flex justify-center gap-2">
                         {SAMPLE_AVATARS.map((url, idx) => (
@@ -1829,40 +1923,56 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                           </button>
                         ))}
                       </div>
+                      <div className="mt-3 flex justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => profilePhotoInputRef.current?.click()}
+                          className="rounded-lg border border-amber-500/30 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/10"
+                        >
+                          بارگذاری عکس
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setAvatarUrl(''); setAvatarError(false); }}
+                          className="rounded-lg border border-slate-600 px-3 py-1.5 text-[11px] text-slate-300 hover:bg-white/5"
+                        >
+                          حذف عکس
+                        </button>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Quick Switcher */}
-                  <div className="p-4 rounded-2xl surface-card space-y-2 text-xs">
-                    <span className="font-bold text-slate-200 flex items-center gap-1.5 mb-1">
+                  <div className="p-4 rounded-2xl surface-card space-y-3 text-xs">
+                    <span className="font-bold text-slate-200 flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-amber-400" />
-                      تغییر سریع کاربر فعال:
+                      حساب ابری فعال
                     </span>
-                    <div className="space-y-1 max-h-52 overflow-y-auto">
-                      {users.map((u) => (
+                    {cloudUser ? (
+                      <>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-slate-100">{cloudUser.fullName}</p>
+                          <p className="truncate text-[11px] text-slate-400" dir="ltr">
+                            {cloudUser.email}
+                          </p>
+                        </div>
                         <button
-                          key={u.id}
                           type="button"
-                          onClick={() => switchUser(u.id)}
-                          className={`w-full text-right p-2 rounded-xl text-[11px] transition cursor-pointer flex items-center justify-between ${
-                            u.id === currentUser.id
-                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35 font-bold'
-                              : 'hover:bg-white/[0.04] text-slate-400 border border-transparent'
-                          }`}
+                          onClick={() => void logout()}
+                          className="w-full flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-medium transition cursor-pointer"
                         >
-                          <span className="truncate">{u.fullName}</span>
-                          <span className="text-[10px] opacity-75">{u.role.split(' ')[0]}</span>
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>خروج از حساب‌های محلی و ابری</span>
                         </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={logout}
-                      className="w-full mt-2 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-medium transition cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>خروج از حساب</span>
-                    </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={onOpenAuthModal}
+                        className="w-full px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+                      >
+                        ورود به حساب برای همگام‌سازی
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -1931,10 +2041,10 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                         <Briefcase className="absolute right-3 top-2.5 w-4 h-4 text-slate-500" />
                         <select
                           value={role}
-                          onChange={(e) => setRole(e.target.value as UserRole)}
-                          className="w-full pr-9 pl-3 py-2 form-input-persian"
+                          disabled
+                          className="w-full pr-9 pl-3 py-2 form-input-persian disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          {ROLE_OPTIONS.map((r) => (
+                          {roleOptions.map((r) => (
                             <option key={r} value={r}>
                               {r}
                             </option>
@@ -2028,26 +2138,66 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
             </div>
 
             <form onSubmit={handleSubmitPersonnelModal} className="space-y-4">
-              <div className="flex items-center justify-center gap-2 pb-2">
-                {SAMPLE_AVATARS.map((url, idx) => (
+              <div className="flex flex-col items-center gap-3 pb-2">
+                <input
+                  ref={personnelPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) =>
+                    void handlePhotoUpload(event, (dataUrl) =>
+                      setPersonForm((person) => ({ ...person, avatarUrl: dataUrl }))
+                    )
+                  }
+                />
+                {personForm.avatarUrl ? (
+                  <img
+                    src={personForm.avatarUrl}
+                    alt={personForm.fullName || 'تصویر پرسنل'}
+                    className="h-14 w-14 rounded-full border border-amber-500/50 object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border border-slate-600 bg-slate-800 font-bold text-amber-300">
+                    {getAvatarInitials(personForm.fullName)}
+                  </div>
+                )}
+                <div className="flex items-center justify-center gap-2">
+                  {SAMPLE_AVATARS.map((url, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setPersonForm((person) => ({ ...person, avatarUrl: url }))}
+                      className={`rounded-full p-0.5 border-2 transition cursor-pointer ${
+                        personForm.avatarUrl === url
+                          ? 'border-amber-400 scale-105'
+                          : 'border-transparent opacity-60 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={url}
+                        alt={`تصویر ${idx + 1}`}
+                        referrerPolicy="no-referrer"
+                        className="w-10 h-10 rounded-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-2">
                   <button
-                    key={idx}
                     type="button"
-                    onClick={() => setPersonForm((p) => ({ ...p, avatarUrl: url }))}
-                    className={`rounded-full p-0.5 border-2 transition cursor-pointer ${
-                      personForm.avatarUrl === url
-                        ? 'border-amber-400 scale-105'
-                        : 'border-transparent opacity-60 hover:opacity-100'
-                    }`}
+                    onClick={() => personnelPhotoInputRef.current?.click()}
+                    className="rounded-lg border border-amber-500/30 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/10"
                   >
-                    <img
-                      src={url}
-                      alt={`تصویر ${idx + 1}`}
-                      referrerPolicy="no-referrer"
-                      className="w-10 h-10 rounded-full object-cover"
-                    />
+                    بارگذاری عکس
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setPersonForm((person) => ({ ...person, avatarUrl: '' }))}
+                    className="rounded-lg border border-slate-600 px-3 py-1.5 text-[11px] text-slate-300 hover:bg-white/5"
+                  >
+                    حذف عکس
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2084,13 +2234,53 @@ export const UserProfileView: React.FC<UserProfileViewProps> = ({
                     }
                     className="w-full form-input-persian"
                   >
-                    {ROLE_OPTIONS.map((r) => (
+                    {roleOptions.map((r) => (
                       <option key={r} value={r}>
                         {r}
                       </option>
                     ))}
                   </select>
+                  {isLocallyAuthenticated &&
+                    currentUser?.role === 'مدیر ارشد نت و نگهداری' && (
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          maxLength={100}
+                          value={newJobTitle}
+                          onChange={(event) => setNewJobTitle(event.target.value)}
+                          placeholder="تعریف عنوان شغلی جدید"
+                          className="min-w-0 flex-1 form-input-persian"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddJobTitle}
+                          className="shrink-0 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 text-xs font-semibold text-amber-200 hover:bg-amber-500/20"
+                        >
+                          افزودن عنوان
+                        </button>
+                      </div>
+                    )}
                 </div>
+                {isLocallyAuthenticated && currentUser?.role === 'مدیر ارشد نت و نگهداری' && (
+                  <div>
+                    <label className="mb-1 block text-xs text-slate-300">PIN ورود آفلاین</label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={12}
+                      value={personPin}
+                      onChange={(event) =>
+                        setPersonPin(event.target.value.replace(/\D/g, '').slice(0, 12))
+                      }
+                      placeholder="۵ تا ۱۲ رقم؛ خالی = بدون تغییر"
+                      className="form-input-persian w-full font-mono"
+                    />
+                    <p className="mt-1 text-[10px] text-slate-500">
+                      PIN روی همین دستگاه ذخیره می‌شود و بین دستگاه‌ها همگام نمی‌شود.
+                    </p>
+                  </div>
+                )}
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">کارگاه محل خدمت *</label>
                   <select

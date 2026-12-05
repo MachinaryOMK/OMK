@@ -1,5 +1,7 @@
 # Security Specification for ARANET CMMS Enterprise
 
+This is a target specification, not a claim that every rule below is currently enforced. The current `firestore.rules` requires sign-in for operational collections, restricts profile reads to the owner/admin, and restricts deletes to admins. Operational data is still shared among signed-in users; site-level isolation and the transition/immutability constraints below remain unimplemented.
+
 ## 1. Data Invariants
 1. `User`: Only the authenticated user or an Admin can write or update their profile. User ID must equal `request.auth.uid` or user is Admin.
 2. `MachineryAsset`: Industrial assets can be viewed by all signed-in users in the factory, and mutated by authorized maintenance personnel and admins.

@@ -1,33 +1,55 @@
 import React from 'react';
 import { EvaluatedPMPlan, formatPersianDateDisplay, getAssetMeterUnit } from './pmStatus';
 import { PrintSettings } from '../types/print';
+import workbookServiceTemplates from '../data/workbookServiceTemplates.json';
+
+type WorkbookServiceTemplate = {
+  equipmentCode: string | null;
+  equipmentName: string;
+  tasks: { interval: string; description: string; partReference: string }[];
+};
+
+const serviceTemplates = workbookServiceTemplates as WorkbookServiceTemplate[];
+
+function normalizeEquipmentName(value: string): string {
+  return value.toLocaleLowerCase().replace(/[\s‌\-_/()[\]]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
+}
 
 export function renderTechnicianServiceDispatchSheet(
   items: EvaluatedPMPlan[],
   settings: PrintSettings
 ): React.ReactNode {
   return (
-    <div className="space-y-6 text-slate-900">
-      <div className="p-3 rounded-lg bg-slate-100 border border-slate-300 flex flex-wrap justify-between items-center gap-2 text-xs">
-        <div>
-          <span className="font-bold">خلاصه برنامه ابلاغی به سرویسکار:</span>{' '}
-          <span>{items.length} برنامه سرویس دوره‌ای انتخاب‌شده</span>
-        </div>
-        <div className="font-mono text-[11px]">
-          تاریخ ابلاغ: {new Date().toLocaleDateString('fa-IR')}
-        </div>
-      </div>
-
+    <div className="space-y-3 text-slate-900">
       {items.map((item, idx) => {
-        const { plan, asset, state, nextDue, remaining, daysRemaining } = item;
+        const { plan, asset, nextDue, remaining, daysRemaining } = item;
         const meterUnit = getAssetMeterUnit(asset, plan.unit);
         const unitLabel = meterUnit === 'km' ? 'کیلومتر' : 'ساعت';
-        const specs = asset?.serviceSpecs;
+        const normalizedAssetName = normalizeEquipmentName(asset?.name || '');
+        const template = serviceTemplates.find((entry) =>
+          entry.equipmentCode === (asset?.code || plan.equipmentId)
+        ) || serviceTemplates.find((entry) => {
+          if (entry.equipmentCode || !normalizedAssetName || !entry.equipmentName) return false;
+          const normalizedTemplateName = normalizeEquipmentName(entry.equipmentName);
+          return normalizedAssetName.includes(normalizedTemplateName) ||
+            normalizedTemplateName.includes(normalizedAssetName);
+        });
+        const checklist = template?.tasks.length
+          ? template.tasks.map((task) => ({
+              interval: task.interval,
+              description: task.description,
+              note: task.partReference,
+            }))
+          : plan.tasks.map((task) => ({
+              interval: `هر ${plan.interval.toLocaleString()} ${unitLabel}`,
+              description: task.fa,
+              note: '',
+            }));
 
         return (
           <div
             key={plan.id}
-            className="border-2 border-slate-800 rounded-lg p-4 space-y-3 bg-white print-avoid-break"
+            className="border-2 border-slate-800 rounded-lg p-2.5 space-y-2 bg-white service-dispatch-item"
           >
             {/* Card Header */}
             <div className="flex flex-wrap justify-between items-start gap-3 border-b border-slate-300 pb-2.5">
@@ -41,17 +63,7 @@ export function renderTechnicianServiceDispatchSheet(
                 </h3>
               </div>
 
-              <div className="text-left text-[11px] space-y-0.5">
-                <div>
-                  وضعیت:{' '}
-                  <strong className="font-bold">
-                    {state === 'overdue'
-                      ? 'فوری / موعد گذشته'
-                      : state === 'due'
-                      ? 'در سررسید نزدیک'
-                      : 'برنامه‌ریزی شده'}
-                  </strong>
-                </div>
+              <div className="text-left text-[11px]">
                 <div>
                   سرویسکار مسئول:{' '}
                   <strong>{plan.assignedTechnician || 'تیم سرویس و روانکاری'}</strong>
@@ -60,12 +72,16 @@ export function renderTechnicianServiceDispatchSheet(
             </div>
 
             {/* Machine & Timing Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 bg-slate-50 border border-slate-300 rounded text-[11px]">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2 bg-slate-50 border border-slate-300 rounded text-[11px]">
               <div>
-                <span className="text-slate-500 block">راننده / تماس:</span>
+                <span className="text-slate-500 block">راننده:</span>
                 <span className="font-bold">
-                  {asset?.driverName || '-'} {asset?.driverPhone ? `(${asset.driverPhone})` : ''}
+                  {asset?.driverName || '-'}
                 </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">کد / پلاک:</span>
+                <span className="font-bold font-mono">{asset?.code || plan.equipmentId} / {asset?.plateNumber || '-'}</span>
               </div>
               <div>
                 <span className="text-slate-500 block">کارکرد کنتور فعلی:</span>
@@ -99,38 +115,11 @@ export function renderTechnicianServiceDispatchSheet(
               </div>
             </div>
 
-            {/* Oil & Filter Specs if available */}
-            {specs && (
-              <div className="p-2.5 rounded border border-slate-300 bg-slate-50 text-[11px] space-y-1">
-                <div className="font-bold text-slate-800">مشخصات فنی فیلترها و روغن‌های مورد نیاز این دستگاه:</div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1">
-                  <div>
-                    روغن موتور: <strong className="font-mono">{specs.engineOilCapacity} L</strong> ({specs.engineOilType})
-                  </div>
-                  <div>
-                    فیلتر روغن: <strong className="font-mono">{specs.engineOilFilterPart}</strong>
-                  </div>
-                  <div>
-                    فیلتر سوخت اولیه/ثانویه: <strong className="font-mono">{specs.fuelFilterPrimary} / {specs.fuelFilterSecondary}</strong>
-                  </div>
-                  <div>
-                    فیلتر هواکش اصلی: <strong className="font-mono">{specs.airFilterPrimary}</strong>
-                  </div>
-                  <div>
-                    روغن هیدرولیک: <strong className="font-mono">{specs.hydraulicOilCapacity} L</strong> ({specs.hydraulicOilType})
-                  </div>
-                  <div>
-                    گریس‌کاری: <strong>{specs.dailyGreasePointsCount} نقطه</strong> ({specs.greaseType})
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Technician Checklist Table */}
             <table className="w-full border border-slate-300 text-[11px] text-right">
               <thead className="bg-slate-200">
                 <tr>
-                  <th className="p-1.5 border border-slate-300 w-10 text-center">ردیف</th>
+                  <th className="p-1.5 border border-slate-300 w-24 text-center">دوره / کارکرد</th>
                   <th className="p-1.5 border border-slate-300">شرح عملیات و بازرسی الزامی سرویسکار</th>
                   <th className="p-1.5 border border-slate-300 w-24 text-center">انجام شد</th>
                   <th className="p-1.5 border border-slate-300 w-28 text-center">نیاز به تعویض/تعمیر</th>
@@ -138,20 +127,20 @@ export function renderTechnicianServiceDispatchSheet(
                 </tr>
               </thead>
               <tbody>
-                {plan.tasks.map((t, tIdx) => (
-                  <tr key={tIdx}>
-                    <td className="p-1.5 border border-slate-300 text-center font-mono">{tIdx + 1}</td>
-                    <td className="p-1.5 border border-slate-300 font-medium">{t.fa}</td>
+                {checklist.map((task, tIdx) => (
+                  <tr key={`${task.interval}-${tIdx}`}>
+                    <td className="p-1.5 border border-slate-300 text-center font-mono">{task.interval}</td>
+                    <td className="p-1.5 border border-slate-300 font-medium">{task.description}</td>
                     <td className="p-1.5 border border-slate-300 text-center">☐ بله</td>
                     <td className="p-1.5 border border-slate-300 text-center">☐ بله</td>
-                    <td className="p-1.5 border border-slate-300"></td>
+                    <td className="p-1.5 border border-slate-300">{task.note}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
             {/* Field completion lines */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
               <div className="p-2 border border-dashed border-slate-400 rounded">
                 ساعت/کیلومتر ثبت‌شده حین سرویس: ....................
               </div>
@@ -164,7 +153,7 @@ export function renderTechnicianServiceDispatchSheet(
             </div>
 
             {settings.showSignatures && (
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-300 text-center text-[11px]">
+              <div className="grid grid-cols-3 gap-3 pt-2 border-t border-slate-300 text-center text-[11px]">
                 <div>
                   <span className="font-bold block">امضاء سرویسکار مجری</span>
                   <div className="h-9 mt-1 border-b border-dashed border-slate-400" />

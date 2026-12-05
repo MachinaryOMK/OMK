@@ -5,7 +5,10 @@ export type UserRole =
   | 'تکنسین فنی نت'
   | 'اپراتور خط تولید'
   | 'راننده ماشین‌آلات سنگین'
-  | 'انباردار و تدارکات';
+  | 'انباردار و تدارکات'
+  | 'مکانیک'
+  | 'سرویسکار'
+  | (string & {});
 
 export type WorkShift = 'morning' | 'afternoon' | 'night' | 'rotation';
 export type EmploymentStatus = 'active' | 'on_leave' | 'inactive';
@@ -96,6 +99,7 @@ export interface MachineryAsset {
   model: string;              // e.g. "PC220-7", "966G", "D155A"
   serialNumber: string;
   chassisNumber?: string;     // شماره شاسی
+  plateNumber?: string;       // شماره پلاک
   engineNumber?: string;      // شماره موتور
   yearOfBuild: string;
   status: AssetStatus;
@@ -219,7 +223,10 @@ export interface SyncAction {
     | 'dailyLog'
     | 'attendance'
     | 'leaveRequest'
-    | 'user';
+    | 'user'
+    | 'fleetDocument'
+    | 'handover'
+    | 'settings';
   description: string;
   data: unknown;
 }
@@ -265,6 +272,7 @@ export interface DailyMeterLog {
   meterReading: number | null;
   unit: 'h' | 'km';
   workHours: number;
+  loadCount?: number;
   operator: string;
   location: string;
   idleReason?: string;
@@ -313,5 +321,38 @@ export interface LeaveRequest {
   status: LeaveRequestStatus;
   reason: string;
   approvedBy?: string;
+  createdAt: string;
+}
+
+export interface FleetDocumentRecord {
+  id: string;
+  assetId: string;
+  title: string;
+  category: 'insurance' | 'document';
+  issuer: string;
+  reference: string;
+  expiresAt: string;
+  notes: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+  attachmentPath?: string;
+}
+
+export interface DriverHandoverRecord {
+  id: string;
+  assetId: string;
+  assetCode: string;
+  assetName: string;
+  plateNumber: string;
+  fromDriver: string;
+  toDriver: string;
+  workshop: string;
+  meter: number;
+  fuelPercent: number;
+  condition: string;
+  accessories: string;
+  notes: string;
   createdAt: string;
 }

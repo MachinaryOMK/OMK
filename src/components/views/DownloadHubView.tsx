@@ -23,11 +23,14 @@ import {
   HardDrive
 } from 'lucide-react';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
+import { useAuth } from '../../context/AuthContext';
 import { useOfflineSync } from '../../context/OfflineSyncContext';
+import { LocalDeviceSyncPanel } from '../LocalDeviceSyncPanel';
 
 const SHARED_APP_URL = 'https://ais-pre-352ntda2v3qtfepayp2ja3-230557865965.us-west2.run.app';
 
 export const DownloadHubView: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const {
     isInstallable,
     isInstalled,
@@ -48,6 +51,7 @@ export const DownloadHubView: React.FC = () => {
     triggerSync,
     exportDatabaseJSON,
     importDatabaseJSON,
+    mergeDatabaseJSON,
     assets,
     workOrders,
     spareParts
@@ -57,6 +61,7 @@ export const DownloadHubView: React.FC = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const flashInputRef = useRef<HTMLInputElement>(null);
 
   const isInIframe = useMemo(() => {
     try {
@@ -108,15 +113,46 @@ export const DownloadHubView: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       const text = typeof reader.result === 'string' ? reader.result : '';
-      const ok = importDatabaseJSON(text);
+      const ok = await importDatabaseJSON(text);
       setDownloadNotice(
         ok
           ? 'نسخه پشتیبان آفلاین با موفقیت بازیابی و در حافظه دستگاه ذخیره شد.'
           : 'فرمت فایل پشتیبان نامعتبر است.'
       );
       setTimeout(() => setDownloadNotice(null), 4500);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleExportBackup = async () => {
+    try {
+      await exportDatabaseJSON();
+      setDownloadNotice('پشتیبان کامل، شامل سوابق و پیوست‌ها، در فایل‌های دستگاه ذخیره شد.');
+    } catch (error) {
+      console.error('Unable to export the OMK database:', error);
+      setDownloadNotice('ساخت فایل خروجی ناموفق بود؛ فضای ذخیره‌سازی دستگاه را بررسی کنید.');
+    }
+    setTimeout(() => setDownloadNotice(null), 5000);
+  };
+
+  const handleFlashSyncImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const result = await mergeDatabaseJSON(text);
+      setDownloadNotice(
+        result.success
+          ? result.conflictCount > 0
+            ? `اطلاعات ادغام شد؛ ${result.conflictCount} نسخهٔ متعارض حفظ شد و نیاز به بازبینی دارد.`
+            : 'اطلاعات فایل فلش با داده‌های این دستگاه ادغام شد.'
+          : result.error || 'همگام‌سازی فایل فلش ناموفق بود.'
+      );
+      setTimeout(() => setDownloadNotice(null), 6000);
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -138,6 +174,8 @@ export const DownloadHubView: React.FC = () => {
             تمامی ماژول‌های ثبت، ویرایش، چاپ و سرویس دوره‌ای با پایگاه محلی IndexedDB و سرویس‌ورکر PWA کار می‌کنند تا در کارگاه‌های بدون آنتن یا ویندوز/موبایل نصب‌شده بدون قطعی فعال بمانند.
           </p>
         </div>
+
+        <LocalDeviceSyncPanel />
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {isInstalled ? (
@@ -258,11 +296,11 @@ export const DownloadHubView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={exportDatabaseJSON}
+              onClick={() => void handleExportBackup()}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.1] font-semibold transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>دانلود پشتیبان کامل آفلاین (JSON)</span>
+              <span>خروجی کامل برای فلش USB (JSON)</span>
             </button>
 
             <button
@@ -280,17 +318,49 @@ export const DownloadHubView: React.FC = () => {
               onChange={handleImportBackup}
               className="hidden"
             />
+            <button
+              type="button"
+              onClick={() => flashInputRef.current?.click()}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-100 border border-cyan-400/20 font-semibold transition cursor-pointer"
+            >
+              <HardDrive className="h-3.5 w-3.5" />
+              <span>ادغام فایل از فلش</span>
+            </button>
+            <input
+              ref={flashInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFlashSyncImport}
+              className="hidden"
+            />
           </div>
 
           {syncQueue.length > 0 && isOnline && (
             <button
               type="button"
-              onClick={() => triggerSync()}
+              onClick={async () => {
+                if (!isAuthenticated) {
+                  setDownloadNotice('برای همگام‌سازی ابری، ابتدا وارد حساب کاربری شوید.');
+                  return;
+                }
+                const result = await triggerSync();
+                setDownloadNotice(
+                  result.success
+                    ? `${result.syncedCount} تغییر با موفقیت ارسال شد.`
+                    : 'برخی تغییرها ارسال نشدند و در صف محلی باقی ماندند؛ اتصال و مجوزها را بررسی کنید.'
+                );
+              }}
               disabled={isSyncing}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold transition cursor-pointer"
             >
               <Database className="w-3.5 h-3.5" />
-              <span>{isSyncing ? 'در حال ارسال...' : `ارسال ${syncQueue.length} تغییر صف آفلاین`}</span>
+              <span>
+                {isSyncing
+                  ? 'در حال ارسال...'
+                  : isAuthenticated
+                  ? `ارسال ${syncQueue.length} تغییر صف آفلاین`
+                  : 'ورود برای همگام‌سازی'}
+              </span>
             </button>
           )}
         </div>

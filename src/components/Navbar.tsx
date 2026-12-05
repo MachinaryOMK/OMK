@@ -13,7 +13,9 @@ import {
   Menu,
   MapPin,
   Bell,
-  Printer
+  Printer,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useOfflineSync } from '../context/OfflineSyncContext';
@@ -27,6 +29,8 @@ interface NavbarProps {
   onOpenAuthModal: () => void;
   onNavigateToProfile: () => void;
   onOpenFontSettings: () => void;
+  isLightTheme: boolean;
+  onToggleTheme: () => void;
   onOpenCommandSearch: () => void;
   onToggleMobileMenu: () => void;
   onOpenSiteSwitcher: () => void;
@@ -38,6 +42,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuthModal,
   onNavigateToProfile,
   onOpenFontSettings,
+  isLightTheme,
+  onToggleTheme,
   onOpenCommandSearch,
   onToggleMobileMenu,
   onOpenSiteSwitcher
@@ -86,8 +92,15 @@ export const Navbar: React.FC<NavbarProps> = ({
       setTimeout(() => setSyncToast(null), 3500);
       return;
     }
+    if (!isAuthenticated) {
+      setSyncToast('برای همگام‌سازی ابری، ابتدا وارد حساب کاربری شوید.');
+      setTimeout(() => setSyncToast(null), 3500);
+      return;
+    }
     const res = await triggerSync();
-    if (res.syncedCount > 0) {
+    if (!res.success) {
+      setSyncToast('برخی تغییرها ارسال نشدند و در صف محلی باقی ماندند؛ اتصال و مجوزها را بررسی کنید.');
+    } else if (res.syncedCount > 0) {
       setSyncToast(`${res.syncedCount} تغییر با پایگاه مرکزی همگام‌سازی شد.`);
     } else {
       setSyncToast('اطلاعات سامانه بروز و همگام است.');
@@ -97,9 +110,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#0e131d]/90 backdrop-blur-md border-b border-white/[0.08] px-3 sm:px-5 py-2.5 print:hidden">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:flex-nowrap sm:gap-3">
         {/* Right: Mobile menu toggle + Brand */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="order-1 flex min-w-0 flex-1 items-center gap-2.5 sm:flex-initial sm:gap-3">
           <button
             onClick={onToggleMobileMenu}
             className="lg:hidden p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.08] transition cursor-pointer"
@@ -112,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             OMK
           </div>
 
-          <div className="leading-tight">
+          <div className="min-w-0 leading-tight">
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-sm sm:text-base tracking-tight text-white">
                 OMK.CMMS
@@ -134,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Center: Global Command Search Trigger + Live Telemetry */}
-        <div className="flex items-center gap-2.5 flex-1 max-w-xl justify-center">
+        <div className="order-3 flex w-full max-w-none flex-none items-center justify-center gap-2.5 sm:order-2 sm:max-w-xl sm:flex-1">
           <button
             onClick={onOpenCommandSearch}
             className="w-full max-w-sm flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#0b0f17] hover:bg-[#121824] border border-white/[0.09] hover:border-amber-500/40 text-xs text-slate-400 transition cursor-pointer"
@@ -200,10 +213,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Left: Action Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="order-2 flex shrink-0 items-center gap-1 sm:order-3 sm:gap-1.5">
           <button
             onClick={onOpenQuickIncident}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-red-500/12 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-semibold transition cursor-pointer"
+            aria-label="اعلام خرابی"
+            className="flex min-h-10 items-center gap-1.5 rounded-xl bg-red-500/12 px-2 sm:px-2.5 sm:py-1.5 text-xs font-semibold text-red-300 transition hover:bg-red-500/20 sm:min-h-0"
           >
             <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
             <span className="hidden sm:inline">اعلام خرابی</span>
@@ -234,7 +248,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('omk:open-service-alerts'))}
-            className={`relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition cursor-pointer ${
+            aria-label={`هشدارهای سرویس${totalAlertCount ? `، ${totalAlertCount} هشدار` : ''}`}
+            className={`relative flex min-h-10 items-center gap-1.5 rounded-xl border px-2 py-1.5 text-xs font-medium transition cursor-pointer sm:min-h-0 sm:px-2.5 ${
               totalAlertCount > 0
                 ? 'bg-amber-500/12 hover:bg-amber-500/20 text-amber-300 border-amber-500/35'
                 : 'bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border-white/[0.08]'
@@ -265,12 +280,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={onOpenFontSettings}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 border border-white/[0.08] text-xs font-medium transition cursor-pointer"
+            className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/[0.08] sm:flex"
             title="انتخاب فونت فارسی"
           >
             <Type className="w-3.5 h-3.5 text-teal-400" />
             <span className="hidden xl:inline">فونت</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={`تغییر به پوسته ${isLightTheme ? 'تیره' : 'روشن'}`}
+            title={`تغییر به پوسته ${isLightTheme ? 'تیره' : 'روشن'}`}
+            className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-white/[0.08] sm:flex"
+          >
+            {isLightTheme ? (
+              <Moon className="h-3.5 w-3.5 text-indigo-500" />
+            ) : (
+              <Sun className="h-3.5 w-3.5 text-amber-400" />
+            )}
+            <span className="hidden xl:inline">پوسته</span>
           </button>
 
           <button
@@ -282,9 +313,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* User Profile or Login */}
-          {isAuthenticated && currentUser ? (
+          {currentUser ? (
             <button
               onClick={onNavigateToProfile}
+              aria-label={`پروفایل ${currentUser.fullName}`}
               className="flex items-center gap-2 p-1 pl-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition cursor-pointer"
             >
               {!avatarError && currentUser.avatarUrl ? (
@@ -312,10 +344,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           ) : (
             <button
               onClick={onOpenAuthModal}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition cursor-pointer"
+              aria-label="ورود به حساب"
+              className="flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-500 p-2 text-xs font-bold text-slate-950 transition hover:bg-amber-400 sm:px-3 sm:py-1.5"
             >
               <User className="w-3.5 h-3.5" />
-              <span>ورود</span>
+              <span className="hidden sm:inline">ورود</span>
             </button>
           )}
         </div>

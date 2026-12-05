@@ -1,0 +1,2397 @@
+[
+  {
+    "equipmentCode": null,
+    "sourceSheet": "فرم س خم و برش ، ویبره ها و...",
+    "equipmentName": "نام دستگاه",
+    "identifier": "شرح سرویس",
+    "tasks": []
+  },
+  {
+    "equipmentCode": null,
+    "sourceSheet": "فرم س کارواش و پمپ باد",
+    "equipmentName": "نام دستگاه",
+    "identifier": "شرح سرویس",
+    "tasks": []
+  },
+  {
+    "equipmentCode": "14232",
+    "sourceSheet": "فرم س مزدا 14232",
+    "equipmentName": "وانت مزدا تک کابین سفید",
+    "identifier": "482-45ه16",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر هواکش",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "14231",
+    "sourceSheet": "فرم س مزدا 14231",
+    "equipmentName": "وانت مزدا تک کابین سفید",
+    "identifier": "311-45ن51",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "14229",
+    "sourceSheet": "فرم س دوکابین 14229",
+    "equipmentName": "وانت مزدا دو کابین سفید",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید واسکازین دیفرانسیل",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض صافی بنزین",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "14220",
+    "sourceSheet": "فرم س مزدا 14220",
+    "equipmentName": "وانت مزدا تک کابین",
+    "identifier": "621و59",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید واسکازین دیفرانسیل",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض صافی بنزین",
+        "partReference": ""
+      },
+      {
+        "interval": "60000 KM",
+        "description": "تعویض روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "60000 KM",
+        "description": "تعویض واسکازین دیفرانسیل عقب",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "14228",
+    "sourceSheet": "فرم س سمند",
+    "equipmentName": "سمند EF7",
+    "identifier": "244-45ق85",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض صافی بنزین",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض فیلتر کابین",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": null,
+    "sourceSheet": "فرم س مینی باس",
+    "equipmentName": "مینی باس بنز",
+    "identifier": "733ع88",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": null,
+    "sourceSheet": "فرم س بنز خاور",
+    "equipmentName": "بنز خاور 608",
+    "identifier": "314ع91",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تمیز کردن صافی ته باک سوخت",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "12512",
+    "sourceSheet": "فرم س کاترپیلار 12512",
+    "equipmentName": "ژنراتورکاترپیلار400",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "14208",
+    "sourceSheet": "فرم س پیکاپ 14208",
+    "equipmentName": "نیسان پیکاب14208",
+    "identifier": "889د86",
+    "tasks": [
+      {
+        "interval": "5000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13403",
+    "sourceSheet": "فرم س کامیونت ایسوزو",
+    "equipmentName": "کامیونت ایسوزو 13403",
+    "identifier": "263ع53",
+    "tasks": [
+      {
+        "interval": "2000 کیلومتر",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "2000 کیلومتر",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "2000 کیلومتر",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "2000 کیلومتر",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "2000 کیلومتر",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000کیلومتر",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000کیلومتر",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000کیلومتر",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000کیلومتر",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "5000کیلومتر",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      },
+      {
+        "interval": "15000کیلومتر",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "15000کیلومتر",
+        "description": "سرویس فیلتر آبگیرگازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "15000کیلومتر",
+        "description": "تمیز کردن صافی ته باک سوخت",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "12508",
+    "sourceSheet": "فرم س ولوو پنتا  12508",
+    "equipmentName": "ژنراتور ولوو 250kva",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدیدتسمه ها و درصورت نیاز تنظیم آنها",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50ساعت",
+        "description": "بازدید ضربه گیر ها",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13008",
+    "sourceSheet": "فرم س تریلی 13008",
+    "equipmentName": "تریلی ولوو 896ع44",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور(3عدد)",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدیدتسمه پروانه",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "تعویض فیلترآبگیر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13007",
+    "sourceSheet": "فرم س تریلی 13007",
+    "equipmentName": "تریلی ولوو 275ع36",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور(3عدد)",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدیدتسمه پروانه",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "تعویض فیلترآبگیر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000 KM",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13004",
+    "sourceSheet": "فرم س تریلی13004",
+    "equipmentName": "تریلی ولوو 431ع42",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور(3عدد)",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدیدتسمه پروانه",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "تعویض فیلترآبگیر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "10000",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13002",
+    "sourceSheet": "فرم س تریلی 13002",
+    "equipmentName": "تریلی ولوو 842ع89",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "1000 KM",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "1000 KM",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "تعویض فیلتر روغن موتور(3عدد)",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "5000 KM",
+        "description": "بازدیدتسمه پروانه",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13003",
+    "sourceSheet": "فرم س تریلی دانگ فنگ",
+    "equipmentName": "تریلی دانگ فنگ",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150 ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150 ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": "LF3000"
+      },
+      {
+        "interval": "150 ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150 ساعت",
+        "description": "بازدیدتسمه پروانه",
+        "partReference": ""
+      },
+      {
+        "interval": "300",
+        "description": "تعویض فیلترآبگیر گازوئیل",
+        "partReference": "SFC 79150"
+      },
+      {
+        "interval": "300",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "12103",
+    "sourceSheet": "فرم س پمپ آکتروس",
+    "equipmentName": "پمپ انتقال بتن Actros",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها و پروانه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "بازدید واسکازین گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "بازدید واسکازین دیفرانسیل",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "12102",
+    "sourceSheet": "فرم س پمپ بتن FM",
+    "equipmentName": "پمپ انتقال بتن FM",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها و پروانه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "بازدید واسکازین گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "120 ساعت",
+        "description": "بازدید واسکازین دیفرانسیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلترآبگیر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13209",
+    "sourceSheet": "فرم س میکسر 209",
+    "equipmentName": "تراک میکسر بنز 13209",
+    "identifier": "493ع11",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید رولیک های دیگ میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید واسکازین دیگ میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن هیدرولیک میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13207",
+    "sourceSheet": "فرم س میکسر 207",
+    "equipmentName": "تراک میکسر بنز 13207",
+    "identifier": "433ع99",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید رولیک های دیگ میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید واسکازین دیگ میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن هیدرولیک میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13202",
+    "sourceSheet": "فرم س میکسر 202",
+    "equipmentName": "تراک میکسر بنز 13202",
+    "identifier": "484ع33",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن هیدرولیک میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تمیز کردن صافی ته باک سوخت",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13201",
+    "sourceSheet": "فرم س میکسر 201",
+    "equipmentName": "تراک میکسر  13201",
+    "identifier": "614ع34",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن هیدرولیک میکسر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13505",
+    "sourceSheet": "فرم س جرثقیل 20 تن",
+    "equipmentName": "جرثقیل 20 تن تادانو",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش روغنی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض فیلتر روغن موتور اولیه",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض فیلتر روغن موتور ثانویه",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13506",
+    "sourceSheet": "فرم س جرثقیل 35 تن",
+    "equipmentName": "جرثقیل 35 تن KATO",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش روغنی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض فیلتر روغن موتور اولیه",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض فیلتر روغن موتور ثانویه",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300 ساعت",
+        "description": "تمیز کردن صافی ته باک سوخت",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13507",
+    "sourceSheet": "فرم س جرثقیل 10 تن",
+    "equipmentName": "جرثقیل 13507",
+    "identifier": "335-55ع36",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "تخلیه آب و رسوبات تانک باد",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13304",
+    "sourceSheet": "فرم س تانکر 13304",
+    "equipmentName": "تانکر آب 13304",
+    "identifier": "149ع59",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدیدتسمه ها و درصورت نیاز تنظیم آنها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "تخلیه آب و رسوبات تانک باد",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید کرپی ها و اتصالات تانکر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "تمیز کردن صافی ته باک سوخت",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13102",
+    "sourceSheet": "فرم س کد 13102",
+    "equipmentName": "کمپرسی بنز 13102",
+    "identifier": "423ع99",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن جک بالابر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13113",
+    "sourceSheet": "فرم س کد 13113",
+    "equipmentName": "کمپرسی بنز 13113",
+    "identifier": "361ع99",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن جک بالابر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13117",
+    "sourceSheet": "فرم س کد 13117",
+    "equipmentName": "کمپرسی بنز 13117",
+    "identifier": "251ع49",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن جک بالابر",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تنظیم باد لاستیکها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید فنرها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      },
+      {
+        "interval": "450 ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "450 ساعت",
+        "description": "بازدید واسکازین مندل ها",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "13116",
+    "sourceSheet": "فرم س کد 13116",
+    "equipmentName": "کمپرسی بنز 13116",
+    "identifier": "916ع47",
+    "tasks": [
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض فیلتر فرمان",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض فیلتر خشک کن",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض واسکازین وسط",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض واسکازین قفل کن دیفرانسیل",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض واسکازین دیفرانسیل عقب",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "تعویض واسکازین توپی چرخها",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "بازدید ودرصورت نیاز تعویض روغن جعبه فرمان",
+        "partReference": ""
+      },
+      {
+        "interval": "2000ساعت",
+        "description": "بازدید گریس چرخهای جلو",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11601",
+    "sourceSheet": "فرم س کمپرسور",
+    "equipmentName": "کمپرسور 750 زرد",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید تسمه ها",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "100ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "200ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11101",
+    "sourceSheet": "فرم س لودر LG",
+    "equipmentName": "لودر LG",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "بازدید ناخن و پیچ های آن",
+        "partReference": ""
+      },
+      {
+        "interval": "120ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "تعویض فیلتر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "تعویض فیلتر آبگیر گازوئیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "بازدید واسکازین توپی چرخها و دیفرانسیل",
+        "partReference": ""
+      },
+      {
+        "interval": "300ساعت",
+        "description": "تمیز کردن اطراف رادیاتور",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11404",
+    "sourceSheet": "فرم س غلطک هام کد 4",
+    "equipmentName": "غلطک HAMM",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید پره های خورشیدی سنگ",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11403",
+    "sourceSheet": "فرم س غلطک هام کد 3 ",
+    "equipmentName": "غلطک HAMM",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید پره های خورشیدی سنگ",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11307",
+    "sourceSheet": "فرم س دوسان کد 7",
+    "equipmentName": "بیل DOOSAN",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری چکش وبوم",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن گیربکس گردان",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید ناخن و پیم های آن",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید واسکازین چرخها",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11202",
+    "sourceSheet": "فرم س گریدر هپکو کد 2",
+    "equipmentName": "گریدر هپکو",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "50 ساعت",
+        "description": "گریسکاری کامل",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "سرویس فیلتر هواکش کاغذی",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب باطری و قفلهای آن",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن هیدرولیک",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید روغن گیربکس",
+        "partReference": ""
+      },
+      {
+        "interval": "50 ساعت",
+        "description": "بازدید آب رادیاتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "تعویض فیلتر روغن موتور",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "سرویس هواکش روغنی",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدید دم تیغ و گوشه تیغ",
+        "partReference": ""
+      },
+      {
+        "interval": "150ساعت",
+        "description": "بازدیدتسمه پروانه و درصورت نیاز تنظیم آن",
+        "partReference": ""
+      }
+    ]
+  },
+  {
+    "equipmentCode": "11103",
+    "sourceSheet": "فرم س لودر zl50",
+    "equipmentName": "لودر  zl50",
+    "identifier": "",
+    "tasks": [
+      {
+        "interval": "??? ????",
+        "description": "تعویض واسکازین دیفرانسیل عقب",
+        "partReference": ""
+      },
+      {
+        "interval": "??? ????",
+        "description": "تعویض روغن توپی چرخ عقب چپ",
+        "partReference": ""
+      },
+      {
+        "interval": "??? ????",
+        "description": "تعویض روغن توپی چرخ عقب راست",
+        "partReference": ""
+      }
+    ]
+  }
+]

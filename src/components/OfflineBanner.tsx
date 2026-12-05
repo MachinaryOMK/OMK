@@ -1,8 +1,10 @@
 import React from 'react';
 import { WifiOff, RefreshCw, Wifi, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useOfflineSync } from '../context/OfflineSyncContext';
 
 export const OfflineBanner: React.FC = () => {
+  const { isAuthenticated } = useAuth();
   const {
     isOnline,
     isBrowserOnline,
@@ -18,7 +20,7 @@ export const OfflineBanner: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 max-w-md animate-fade-in print:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(5rem_+_env(safe-area-inset-bottom))] z-40 mx-auto max-w-md animate-fade-in print:hidden lg:bottom-4 lg:left-4 lg:right-auto lg:mx-0">
       <div
         className={`p-3 rounded-xl border shadow-xl backdrop-blur-md flex items-center justify-between gap-3 text-xs ${
           !isOnline
@@ -26,7 +28,7 @@ export const OfflineBanner: React.FC = () => {
             : 'bg-[#121824]/95 border-teal-500/35 text-teal-200'
         }`}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
           {!isOnline ? (
             <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
               <WifiOff className="w-4 h-4" />
@@ -37,7 +39,7 @@ export const OfflineBanner: React.FC = () => {
             </div>
           )}
 
-          <div>
+          <div className="min-w-0">
             <div className="font-bold flex items-center gap-1.5 flex-wrap">
               <span>
                 {!isBrowserOnline
@@ -52,11 +54,13 @@ export const OfflineBanner: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="text-[11px] opacity-85 leading-tight mt-0.5 flex items-center gap-1">
+            <p className="mt-0.5 flex items-start gap-1 break-words text-[11px] leading-tight opacity-85">
               <ShieldCheck className="w-3 h-3 shrink-0 text-teal-300" />
               <span>
                 {!isOnline
                   ? 'ثبت و ویرایش آفلاین روی حافظه دستگاه ذخیره می‌شود.'
+                  : !isAuthenticated
+                  ? 'برای همگام‌سازی ابری وارد حساب شوید؛ تغییرهای محلی محفوظ می‌مانند.'
                   : 'داده‌های ویرایش‌شده آماده ارسال به پایگاه مرکزی هستند.'}
               </span>
             </p>
@@ -76,7 +80,7 @@ export const OfflineBanner: React.FC = () => {
             </button>
           )}
 
-          {isOnline && syncQueue.length > 0 && (
+          {isOnline && isAuthenticated && syncQueue.length > 0 && (
             <button
               type="button"
               onClick={() => triggerSync()}

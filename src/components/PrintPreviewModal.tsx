@@ -17,7 +17,7 @@ import {
   buildStandalonePrintHTML,
   printViaHiddenIframe
 } from '../utils/printHelper';
-import { PrintPaperSize } from '../types/print';
+import { isPersianFontOption, PrintPaperSize } from '../types/print';
 
 export const PrintPreviewModal: React.FC = () => {
   const {
@@ -50,14 +50,7 @@ export const PrintPreviewModal: React.FC = () => {
 
   if (!isPreviewOpen || !activeDocument) return null;
 
-  const fontStackClass =
-    settings.fontFamily === 'yekan'
-      ? 'font-yekan'
-      : settings.fontFamily === 'shabnam'
-      ? 'font-shabnam'
-      : settings.fontFamily === 'iransans'
-      ? 'font-iransans'
-      : 'font-vazir';
+  const fontStackClass = `font-${settings.fontFamily}`;
 
   const paperPreviewWidth =
     settings.paperSize === 'A5'
@@ -67,6 +60,19 @@ export const PrintPreviewModal: React.FC = () => {
       : settings.orientation === 'landscape'
       ? '297mm'
       : '210mm';
+
+  const paperPreviewHeight =
+    settings.paperSize === 'A5'
+      ? settings.orientation === 'landscape'
+        ? '148mm'
+        : '210mm'
+      : settings.paperSize === 'Letter'
+      ? settings.orientation === 'landscape'
+        ? '8.5in'
+        : '11in'
+      : settings.orientation === 'landscape'
+      ? '210mm'
+      : '297mm';
 
   const renderPaperBody = () => (
     <div
@@ -174,7 +180,7 @@ export const PrintPreviewModal: React.FC = () => {
       {/* Interactive Print Preview & Active Settings Modal */}
       <div className="fixed inset-0 z-[70] flex flex-col bg-black/85 backdrop-blur-sm animate-fade-in print:hidden">
         {/* Top Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 bg-[#0e131d] border-b border-white/[0.09]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-6 py-2 sm:py-3 bg-[#0e131d] border-b border-white/[0.09]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
               <Printer className="w-5 h-5" />
@@ -189,7 +195,7 @@ export const PrintPreviewModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {/* Mobile view switch */}
             <div className="flex lg:hidden items-center gap-1 p-1 rounded-xl bg-[#0b0f17] border border-white/[0.08]">
               <button
@@ -215,19 +221,19 @@ export const PrintPreviewModal: React.FC = () => {
             <button
               type="button"
               onClick={handleDownloadPrintableHtml}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-teal-300 border border-teal-500/30 text-xs font-semibold transition cursor-pointer"
+              className="flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-teal-300 border border-teal-500/30 text-xs font-semibold transition cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>ذخیره فایل آماده چاپ (HTML)</span>
+              <span className="hidden sm:inline">ذخیره فایل آماده چاپ (HTML)</span>
             </button>
 
             <button
               type="button"
               onClick={handleExecutePrint}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-lg cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition shadow-lg cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>چاپ نهایی / ذخیره PDF</span>
+              <span className="hidden sm:inline">چاپ نهایی / ذخیره PDF</span>
             </button>
 
             <button
@@ -250,10 +256,10 @@ export const PrintPreviewModal: React.FC = () => {
         )}
 
         {/* Main Body: Print Settings Sidebar + White Paper Live Preview */}
-        <div className="flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="min-h-0 flex-1 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* Active Print Settings Panel */}
           <aside
-            className={`lg:col-span-4 xl:col-span-3 bg-[#101622] border-l border-white/[0.08] p-4 overflow-y-auto space-y-4 ${
+            className={`min-h-0 lg:col-span-4 xl:col-span-3 bg-[#101622] border-l border-white/[0.08] p-4 overflow-y-auto space-y-4 ${
               activeTabInModal === 'settings' ? 'block' : 'hidden lg:block'
             }`}
           >
@@ -362,15 +368,21 @@ export const PrintPreviewModal: React.FC = () => {
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">فونت چاپی</label>
               <select
                 value={settings.fontFamily}
-                onChange={(e) =>
-                  updateSettings({ fontFamily: e.target.value as any })
-                }
+                onChange={(e) => {
+                  if (isPersianFontOption(e.target.value)) {
+                    updateSettings({ fontFamily: e.target.value });
+                  }
+                }}
                 className="w-full px-2.5 py-2 rounded-xl bg-[#0b0f17] border border-white/[0.08] text-slate-100 text-xs"
               >
                 <option value="vazir">وزیرمتن (Vazirmatn)</option>
-                <option value="yekan">ایران‌یکان استایل (Yekan)</option>
-                <option value="shabnam">شبنم (Shabnam)</option>
-                <option value="iransans">ایران‌سنس استایل (IRANSans)</option>
+                <option value="noto">نوتو عربیک (Noto Sans Arabic)</option>
+                <option value="b-nazanin">بی نازنین (همراه برنامه)</option>
+                <option value="b-zar">بی زر (همراه برنامه)</option>
+                <option value="b-titr">بی تیتر (همراه برنامه)</option>
+                <option value="b-mitra">بی میترا (همراه برنامه)</option>
+                <option value="b-yekan">بی یکان (همراه برنامه)</option>
+                <option value="tahoma">Tahoma</option>
               </select>
             </div>
 
@@ -431,7 +443,7 @@ export const PrintPreviewModal: React.FC = () => {
 
           {/* Live Paper Preview Canvas */}
           <div
-            className={`lg:col-span-8 xl:col-span-9 bg-[#1a2232] p-4 sm:p-8 overflow-auto flex justify-center items-start ${
+            className={`min-h-0 lg:col-span-8 xl:col-span-9 bg-[#1a2232] p-2 sm:p-8 overflow-auto flex justify-center items-start ${
               activeTabInModal === 'preview' ? 'flex' : 'hidden lg:flex'
             }`}
           >
@@ -440,7 +452,7 @@ export const PrintPreviewModal: React.FC = () => {
               style={{
                 width: '100%',
                 maxWidth: paperPreviewWidth,
-                minHeight: settings.orientation === 'landscape' ? '180mm' : '250mm'
+                minHeight: paperPreviewHeight
               }}
             >
               <div ref={sheetRef}>{renderPaperBody()}</div>

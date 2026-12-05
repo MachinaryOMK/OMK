@@ -23,12 +23,17 @@ import {
 import { useOfflineSync } from '../../context/OfflineSyncContext';
 import { usePrint } from '../../context/PrintContext';
 import { MachineryAsset, WorkOrder } from '../../types';
+import workbookServiceTemplates from '../../data/workbookServiceTemplates.json';
+import { DailyOperationsReport } from '../reports/DailyOperationsReport';
+import { FleetInventoryReport } from '../reports/FleetInventoryReport';
 
 export const ReportsView: React.FC = () => {
   const { assets, workOrders, preventiveTasks, spareParts, fuelRecords, activeWorkshop, activeProject } = useOfflineSync();
   const { openPrintPreview, openPrintSettings } = usePrint();
 
-  const [activeReportTab, setActiveReportTab] = useState<'service_due' | 'fuel' | 'downtime' | 'print_sheets'>('service_due');
+  const [activeReportTab, setActiveReportTab] = useState<
+    'service_due' | 'fuel' | 'downtime' | 'print_sheets' | 'daily_operations' | 'fleet_inventory'
+  >('service_due');
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -94,7 +99,7 @@ export const ReportsView: React.FC = () => {
       asset.category,
       asset.driverName || '-',
       asset.driverPhone || '-',
-      asset.chassisNumber || '-',
+      asset.plateNumber || asset.chassisNumber || '-',
       asset.runningHours.toString(),
       asset.nextServiceHours.toString(),
       diff.toString(),
@@ -109,14 +114,17 @@ export const ReportsView: React.FC = () => {
       item.asset.code,
       item.asset.name,
       item.asset.driverName || '-',
-      item.asset.chassisNumber || '-',
+      item.asset.plateNumber || item.asset.chassisNumber || '-',
       item.count.toString(),
       item.liters.toString()
     ]);
-    handleExportCSV('گزارش-مصرف-سوخت-سایت-چابهار', [headers, ...rows]);
+    handleExportCSV('گزارش-مصرف-سوخت-سایت-میناب', [headers, ...rows]);
   };
 
   const selectedMachine = assets.find((a) => a.id === selectedMachineId) || assets[0];
+  const selectedServiceTemplate = selectedMachine
+    ? workbookServiceTemplates.find((template) => template.equipmentCode === selectedMachine.code)
+    : undefined;
 
   const handlePrintActiveReport = () => {
     if (activeReportTab === 'service_due') {
@@ -359,8 +367,8 @@ export const ReportsView: React.FC = () => {
               <span className="font-bold text-slate-900 font-mono">{selectedMachine.driverPhone || '-'}</span>
             </div>
             <div>
-              <span className="text-slate-500 block">پلاک / شماره شاسی:</span>
-              <span className="font-bold text-slate-900 font-mono">{selectedMachine.chassisNumber || selectedMachine.serialNumber}</span>
+              <span className="text-slate-500 block">شماره پلاک:</span>
+              <span className="font-bold text-slate-900 font-mono">{selectedMachine.plateNumber || '-'}</span>
             </div>
             <div>
               <span className="text-slate-500 block">کارکرد فعلی کنتور:</span>
@@ -378,67 +386,33 @@ export const ReportsView: React.FC = () => {
 
           {selectedTemplate === 'pm_service' && (
             <div className="space-y-3">
-              <h3 className="font-bold text-slate-900 border-b border-slate-300 pb-1">اقدامات سرویس دوره‌ای الزامی (۲۵۰ و ۵۰۰ ساعته):</h3>
+              <h3 className="font-bold text-slate-900 border-b border-slate-300 pb-1">
+                {selectedServiceTemplate ? `فرم سرویس اختصاصی ${selectedServiceTemplate.equipmentName} بر اساس فایل اکسل` : 'اقدامات سرویس دوره‌ای دستگاه'}
+              </h3>
               <table className="w-full text-right border border-slate-300 text-[11px]">
                 <thead className="bg-slate-200">
                   <tr>
-                    <th className="p-2 border border-slate-300">ردیف</th>
+                    <th className="p-2 border border-slate-300">دوره / کارکرد</th>
                     <th className="p-2 border border-slate-300">شرح عملیات سرویس</th>
-                    <th className="p-2 border border-slate-300">مشخصات فنی و پارت نامبر</th>
-                    <th className="p-2 border border-slate-300">مقدار / حجم</th>
-                    <th className="p-2 border border-slate-300">وضعیت انجام</th>
+                    <th className="p-2 border border-slate-300">انجام شد</th>
+                    <th className="p-2 border border-slate-300">نیاز به تعمیر / تعویض</th>
+                    <th className="p-2 border border-slate-300">ملاحظات / شماره قطعه</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۱</td>
-                    <td className="p-2 border border-slate-300 font-bold">تخلیه و تعویض کامل روغن موتور</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.engineOilType || '15W-40 CI-4'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.engineOilCapacity || 24} لیتر</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۲</td>
-                    <td className="p-2 border border-slate-300 font-bold">تعویض فیلتر روغن موتور</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.engineOilFilterPart || 'LF3349'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">۱ عدد</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۳</td>
-                    <td className="p-2 border border-slate-300 font-bold">تعویض فیلتر گازوئیل اولیه و آبگیر</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.fuelFilterPrimary || 'FS1280'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">۱ عدد</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۴</td>
-                    <td className="p-2 border border-slate-300 font-bold">تعویض فیلتر گازوئیل ثانویه میکرونی</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.fuelFilterSecondary || 'FF5052'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">۱ عدد</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۵</td>
-                    <td className="p-2 border border-slate-300 font-bold">بادگیری / تعویض فیلتر هواکش اصلی</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.airFilterPrimary || 'P181050'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">-</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۶</td>
-                    <td className="p-2 border border-slate-300 font-bold">گریس‌کاری کلیه پین‌ها، بوش‌ها و جک‌ها</td>
-                    <td className="p-2 border border-slate-300">{selectedMachine.serviceSpecs?.greaseType || 'گریس نسوز EP-2'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.dailyGreasePointsCount || 22} نقطه</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
-                  <tr>
-                    <td className="p-2 border border-slate-300 font-mono text-center">۷</td>
-                    <td className="p-2 border border-slate-300 font-bold">بازدید کشش تسمه فن و دینام</td>
-                    <td className="p-2 border border-slate-300 font-mono">{selectedMachine.serviceSpecs?.fanBelt || '-'} / {selectedMachine.serviceSpecs?.alternatorBelt || '-'}</td>
-                    <td className="p-2 border border-slate-300 font-mono">-</td>
-                    <td className="p-2 border border-slate-300 text-center">☐ انجام شد</td>
-                  </tr>
+                  {(selectedServiceTemplate?.tasks || [
+                    { interval: 'طبق برنامه دستگاه', description: 'تعویض روغن موتور و فیلتر روغن', partReference: selectedMachine.serviceSpecs?.engineOilFilterPart || '' },
+                    { interval: 'طبق برنامه دستگاه', description: 'بازدید فیلترهای سوخت و هوا', partReference: selectedMachine.serviceSpecs?.fuelFilterPrimary || '' },
+                    { interval: 'طبق برنامه دستگاه', description: 'بازدید نشتی‌ها، تسمه‌ها و نقاط روانکاری', partReference: selectedMachine.serviceSpecs?.greaseType || '' },
+                  ]).map((task, index) => (
+                    <tr key={`${task.interval}-${index}`}>
+                      <td className="p-2 border border-slate-300 font-mono text-center">{task.interval}</td>
+                      <td className="p-2 border border-slate-300 font-bold">{task.description}</td>
+                      <td className="p-2 border border-slate-300 text-center">☐ بله</td>
+                      <td className="p-2 border border-slate-300 text-center">☐ بله</td>
+                      <td className="p-2 border border-slate-300 font-mono">{task.partReference}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -552,7 +526,11 @@ export const ReportsView: React.FC = () => {
                   <div className="grid grid-cols-2 gap-1.5">
                     {selectedMachine.serviceSpecs.customSpecs.map((cs) => (
                       <div key={cs.id} className="font-mono">
-                        {cs.label}: <strong>{cs.value}</strong>
+                        {cs.label}:{' '}
+                        <strong>
+                          {cs.partOrSpec}
+                          {cs.quantityOrInterval ? ` (${cs.quantityOrInterval})` : ''}
+                        </strong>
                       </div>
                     ))}
                   </div>
@@ -615,14 +593,16 @@ export const ReportsView: React.FC = () => {
             <SlidersHorizontal className="w-4 h-4 text-amber-400" />
             <span>تنظیمات پرینت</span>
           </button>
-          <button
-            type="button"
-            onClick={handlePrintActiveReport}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold transition shadow-md shadow-cyan-950 cursor-pointer"
-          >
-            <Printer className="w-4 h-4" />
-            <span>چاپ گزارش فعال (Print A4)</span>
-          </button>
+          {activeReportTab !== 'daily_operations' && activeReportTab !== 'fleet_inventory' && (
+            <button
+              type="button"
+              onClick={handlePrintActiveReport}
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold transition shadow-md shadow-cyan-950 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>چاپ گزارش فعال (Print A4)</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -679,6 +659,28 @@ export const ReportsView: React.FC = () => {
         >
           <FileCheck className="w-4 h-4" />
           <span>۴. صدور کاربرگ‌ها و فرم‌های رسمی چاپی</span>
+        </button>
+        <button
+          onClick={() => setActiveReportTab('daily_operations')}
+          className={`flex items-center gap-1.5 px-4 py-3 border-b-2 transition cursor-pointer ${
+            activeReportTab === 'daily_operations'
+              ? 'border-cyan-500 text-cyan-400 font-bold bg-cyan-500/10'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Calendar className="w-4 h-4" />
+          <span>۵. گزارش روزانه / ماهانه عملیات</span>
+        </button>
+        <button
+          onClick={() => setActiveReportTab('fleet_inventory')}
+          className={`flex items-center gap-1.5 px-4 py-3 border-b-2 transition cursor-pointer ${
+            activeReportTab === 'fleet_inventory'
+              ? 'border-cyan-500 text-cyan-400 font-bold bg-cyan-500/10'
+              : 'border-transparent text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Truck className="w-4 h-4" />
+          <span>۶. فهرست ماشین‌آلات</span>
         </button>
       </div>
 
@@ -813,7 +815,7 @@ export const ReportsView: React.FC = () => {
               <div className="text-2xl font-black text-amber-400 font-mono">
                 {totalFuelLiters.toLocaleString()} <span className="text-xs text-slate-400">لیتر</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">بر اساس ۱۰۱ سوابق حواله سوخت کارگاه چابهار</p>
+              <p className="text-[10px] text-slate-400 mt-1">بر اساس ۱۰۱ سوابق حواله سوخت کارگاه میناب</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800">
@@ -1275,6 +1277,8 @@ export const ReportsView: React.FC = () => {
           )}
         </div>
       )}
+      {activeReportTab === 'daily_operations' && <DailyOperationsReport />}
+      {activeReportTab === 'fleet_inventory' && <FleetInventoryReport />}
     </div>
   );
 };

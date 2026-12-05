@@ -16,6 +16,7 @@ import {
 import { useOfflineSync } from '../../context/OfflineSyncContext';
 import { DailyMeterLog, FuelRecord } from '../../types';
 import { formatPersianDateDisplay, getAssetMeterUnit, todayISODate } from '../../utils/pmStatus';
+import { DEFAULT_WORKSHOP } from '../../constants/site';
 
 export const FuelAndLogsView: React.FC = () => {
   const {
@@ -52,8 +53,9 @@ export const FuelAndLogsView: React.FC = () => {
     assets[0] ? String(assets[0].runningHours) : ''
   );
   const [logWorkHours, setLogWorkHours] = useState<number>(8);
+  const [logLoadCount, setLogLoadCount] = useState<number>(0);
   const [logOperator, setLogOperator] = useState(assets[0]?.driverName || '');
-  const [logLocation, setLogLocation] = useState(assets[0]?.workshopLocation || 'کارگاه چابهار');
+  const [logLocation, setLogLocation] = useState(assets[0]?.workshopLocation || DEFAULT_WORKSHOP);
   const [logIdleReason, setLogIdleReason] = useState('');
 
   const [deleteConfirm, setDeleteConfirm] = useState<{ kind: 'fuel' | 'log'; id: string; label: string } | null>(null);
@@ -182,7 +184,7 @@ export const FuelAndLogsView: React.FC = () => {
     if (asset) {
       setLogMeterReading(String(asset.runningHours));
       setLogOperator(asset.driverName || '');
-      setLogLocation(asset.workshopLocation || 'کارگاه چابهار');
+      setLogLocation(asset.workshopLocation || DEFAULT_WORKSHOP);
     }
   };
 
@@ -193,8 +195,9 @@ export const FuelAndLogsView: React.FC = () => {
     setLogDate(todayISODate());
     setLogMeterReading(first ? String(first.runningHours) : '');
     setLogWorkHours(8);
+    setLogLoadCount(0);
     setLogOperator(first?.driverName || '');
-    setLogLocation(first?.workshopLocation || 'کارگاه چابهار');
+    setLogLocation(first?.workshopLocation || DEFAULT_WORKSHOP);
     setLogIdleReason('');
     setIsLogModalOpen(true);
   };
@@ -205,6 +208,7 @@ export const FuelAndLogsView: React.FC = () => {
     setLogDate(log.date);
     setLogMeterReading(log.meterReading != null ? String(log.meterReading) : '');
     setLogWorkHours(log.workHours);
+    setLogLoadCount(log.loadCount || 0);
     setLogOperator(log.operator);
     setLogLocation(log.location);
     setLogIdleReason(log.idleReason || '');
@@ -226,6 +230,7 @@ export const FuelAndLogsView: React.FC = () => {
       meterReading: parsedMeter != null && !Number.isNaN(parsedMeter) ? parsedMeter : null,
       unit,
       workHours: Number(logWorkHours) || 0,
+      loadCount: Math.max(0, Math.floor(Number(logLoadCount) || 0)),
       operator: logOperator.trim() || asset.driverName || 'شیفت کارگاه',
       location: logLocation.trim() || asset.workshopLocation,
       idleReason: logIdleReason.trim() || undefined,
@@ -572,6 +577,7 @@ export const FuelAndLogsView: React.FC = () => {
                     <th className="p-3">دستگاه</th>
                     <th className="p-3">قرائت کنتور</th>
                     <th className="p-3">ساعت کار شیفت</th>
+                    <th className="p-3">تعداد بار</th>
                     <th className="p-3">راننده / اپراتور</th>
                     <th className="p-3">محل کار / علت توقف</th>
                     <th className="p-3 text-center">ویرایش / حذف</th>
@@ -593,6 +599,7 @@ export const FuelAndLogsView: React.FC = () => {
                           : '-'}
                       </td>
                       <td className="p-3 font-mono text-slate-200">{log.workHours} ساعت</td>
+                      <td className="p-3 font-mono font-bold text-amber-300">{log.loadCount || 0}</td>
                       <td className="p-3 text-slate-300">{log.operator}</td>
                       <td className="p-3 text-slate-300">
                         <div>{log.location}</div>
@@ -794,7 +801,7 @@ export const FuelAndLogsView: React.FC = () => {
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
                     قرائت کنتور ({getAssetMeterUnit(selectedLogAsset)})
@@ -816,6 +823,17 @@ export const FuelAndLogsView: React.FC = () => {
                     step="0.5"
                     value={logWorkHours}
                     onChange={(e) => setLogWorkHours(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-300 mb-1">تعداد بار حمل‌شده</label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={logLoadCount}
+                    onChange={(e) => setLogLoadCount(Number(e.target.value))}
                     className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-100 font-mono text-xs"
                   />
                 </div>
